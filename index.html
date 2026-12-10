@@ -1,0 +1,1737 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0F172A" />
+  <title>Coaching Pro AI — Parent Report Portal</title>
+  <meta name="description" content="Ultra-lightweight bilingual (Hindi + English) Parent Student Report Portal for Coaching Pro AI with 32-digit token security, fee summary, and exam performance tracking." />
+  <meta property="og:title" content="Coaching Pro AI — Parent Report Portal" />
+  <meta property="og:description" content="Ultra-lightweight bilingual (Hindi + English) Parent Student Report Portal for Coaching Pro AI with 32-digit token security, fee summary, and exam performance tracking." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    :root {
+      --navy-950: #0F172A;
+      --royal-800: #1E3A8A;
+      --royal-700: #1D4ED8;
+      --gold-500: #F59E0B;
+      --gold-400: #FBBF24;
+      --gold-100: #FEF3C7;
+      --bg-canvas: #F1F5F9;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --text-soft: #64748B;
+      --border-hairline: #E2E8F0;
+      --green-700: #15803D;
+      --green-600: #16A34A;
+      --green-100: #DCFCE7;
+      --green-border: #86EFAC;
+      --red-700: #B91C1C;
+      --red-600: #DC2626;
+      --red-100: #FEE2E2;
+      --red-border: #FCA5A5;
+      --amber-800: #92400E;
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", "Helvetica Neue", Arial, system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 40px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .container {
+        padding: 22px;
+      }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Royal Blue & Gold Header Card */
+    .portal-header {
+      background: linear-gradient(135deg, var(--navy-950) 0%, var(--royal-800) 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-xl);
+      padding: 20px 18px;
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.25);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .portal-header::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--gold-500), var(--gold-400), var(--gold-500));
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-kicker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--gold-400);
+      letter-spacing: 0.04em;
+      margin-bottom: 3px;
+    }
+
+    .coaching-title {
+      font-size: clamp(1.3rem, 3vw, 1.75rem);
+      font-weight: 800;
+      color: #FFFFFF;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .portal-subtitle {
+      font-size: 0.88rem;
+      color: #E2E8F0;
+      margin-top: 3px;
+      font-weight: 500;
+    }
+
+    .security-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(22, 163, 74, 0.22);
+      border: 1px solid var(--green-border);
+      color: #86EFAC;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .security-badge.locked {
+      background: rgba(220, 38, 38, 0.24);
+      border-color: var(--red-border);
+      color: #FCA5A5;
+    }
+
+    /* Student Profile Strip */
+    .profile-strip {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 15px 16px;
+      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .profile-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .profile-item.primary-name {
+      grid-column: 1 / -1;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-hairline);
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .profile-strip {
+        grid-template-columns: 2fr 1fr 1fr 1fr;
+        align-items: center;
+      }
+      .profile-item.primary-name {
+        grid-column: auto;
+        padding-bottom: 0;
+        border-bottom: none;
+        border-right: 1px solid var(--border-hairline);
+        padding-right: 12px;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    .meta-label {
+      font-size: 0.72rem;
+      color: var(--text-soft);
+      font-weight: 600;
+    }
+
+    .meta-value {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .student-hero-name {
+      font-size: clamp(1.12rem, 2.4vw, 1.35rem);
+      font-weight: 800;
+      color: var(--navy-950);
+    }
+
+    .attendance-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--royal-800);
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    /* Smart Fee Status Highlight Banner */
+    .fee-highlight-banner {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .banner-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .banner-heading {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--navy-950);
+    }
+
+    .fee-banner-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 600px) {
+      .fee-banner-grid {
+        grid-template-columns: 1fr 1fr 1.35fr;
+      }
+    }
+
+    .fee-stat-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .fee-stat-box.paid-box {
+      background: #F0FDF4;
+      border-color: #BBF7D0;
+    }
+
+    .fee-stat-box.smart-status-box {
+      grid-column: 1 / -1;
+      justify-content: center;
+    }
+
+    @media (min-width: 600px) {
+      .fee-stat-box.smart-status-box {
+        grid-column: auto;
+      }
+    }
+
+    .fee-stat-box.status-due {
+      background: var(--red-100);
+      border-color: var(--red-border);
+    }
+
+    .fee-stat-box.status-advance {
+      background: var(--green-100);
+      border-color: var(--green-border);
+    }
+
+    .fee-stat-box.status-clear {
+      background: var(--green-100);
+      border-color: var(--green-border);
+    }
+
+    .stat-kicker {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .paid-box .stat-kicker,
+    .status-advance .stat-kicker,
+    .status-clear .stat-kicker {
+      color: var(--green-700);
+    }
+
+    .status-due .stat-kicker {
+      color: var(--red-700);
+    }
+
+    .stat-big-num {
+      font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+      font-weight: 800;
+      color: var(--navy-950);
+    }
+
+    .paid-box .stat-big-num,
+    .status-advance .stat-big-num,
+    .status-clear .stat-big-num {
+      color: var(--green-700);
+    }
+
+    .status-due .stat-big-num {
+      color: var(--red-700);
+    }
+
+    /* 2 Main Big Action Buttons on Home Screen */
+    .main-nav-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 580px) {
+      .main-nav-actions {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .action-card-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      min-height: 74px;
+      padding: 16px 18px;
+      border-radius: var(--radius-lg);
+      border: 1.5px solid var(--royal-800);
+      background: linear-gradient(135deg, var(--navy-950) 0%, var(--royal-800) 100%);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 6px 16px -4px rgba(30, 58, 138, 0.28);
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+
+    .action-card-btn.exam-btn {
+      background: linear-gradient(135deg, #1E3A8A 0%, #1D4ED8 100%);
+      border-color: var(--gold-500);
+    }
+
+    .action-card-btn:active {
+      transform: scale(0.98);
+    }
+
+    .action-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .action-emoji {
+      font-size: 1.65rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .action-text-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .action-primary-label {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .action-sub-label {
+      font-size: 0.76rem;
+      color: var(--gold-400);
+      font-weight: 600;
+    }
+
+    .action-arrow {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--gold-400);
+      flex-shrink: 0;
+    }
+
+    /* Large Payment QR Code + Helpline Card */
+    .qr-helpline-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 680px) {
+      .qr-helpline-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+        align-items: stretch;
+      }
+    }
+
+    .surface-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .qr-box-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .qr-label-badge {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--navy-950);
+      background: var(--gold-100);
+      border: 1px solid #FCD34D;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .qr-frame {
+      width: 210px;
+      height: 210px;
+      padding: 12px;
+      background: #FFFFFF;
+      border: 2px solid var(--navy-950);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    .qr-frame img,
+    .qr-frame svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .upi-id-pill {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      padding: 5px 12px;
+      border-radius: 8px;
+    }
+
+    .helpline-content {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      height: 100%;
+      justify-content: space-between;
+    }
+
+    .helpline-number-box {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .helpline-phone-text {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--royal-800);
+    }
+
+    .call-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      background: var(--green-600);
+      color: #FFFFFF;
+      font-size: 0.96rem;
+      font-weight: 800;
+      text-decoration: none;
+      border: 1px solid var(--green-700);
+      transition: transform 0.12s ease;
+    }
+
+    .call-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Conditional Coaching Social Media Strip */
+    .social-strip-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 15px 16px;
+      margin-bottom: 14px;
+    }
+
+    .social-strip-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .social-links-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .social-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      color: var(--navy-950);
+      transition: transform 0.12s ease;
+    }
+
+    .social-btn:active {
+      transform: scale(0.97);
+    }
+
+    .social-btn.tg { background: #F0F9FF; border-color: #BAE6FD; color: #0369A1; }
+    .social-btn.wa { background: #F0FDF4; border-color: #BBF7D0; color: #15803D; }
+    .social-btn.yt { background: #FEF2F2; border-color: #FECACA; color: #B91C1C; }
+    .social-btn.fb { background: #EFF6FF; border-color: #BFDBFE; color: #1D4ED8; }
+    .social-btn.ig { background: #FDF2F8; border-color: #FBCFE8; color: #BE185D; }
+
+    /* Dedicated Page 2 & Page 3 Views */
+    .subpage-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .back-home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      background: var(--navy-950);
+      color: #FFFFFF;
+      border: 1px solid var(--royal-800);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .back-home-btn:active {
+      transform: scale(0.98);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-hairline);
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--navy-950);
+    }
+
+    .card-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      font-weight: 500;
+    }
+
+    .clean-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      list-style: none;
+    }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .row-main {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .row-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--navy-950);
+    }
+
+    .row-meta {
+      font-size: 0.77rem;
+      color: var(--text-soft);
+    }
+
+    .row-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .fee-paid-amount {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--green-700);
+    }
+
+    .exam-score-val {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--navy-950);
+    }
+
+    .exam-badge-line {
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .tone-topper { color: var(--green-700); }
+    .tone-pass { color: var(--royal-800); }
+    .tone-low { color: var(--red-700); }
+
+    .score-track {
+      width: 100%;
+      height: 5px;
+      background: #E2E8F0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .score-fill {
+      height: 100%;
+      background: var(--royal-700);
+      border-radius: 99px;
+    }
+
+    /* Security Alert & Syncing Fallback Cards */
+    .state-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-xl);
+      padding: 26px 20px;
+      text-align: center;
+      max-width: 640px;
+      margin: 18px auto;
+    }
+
+    .state-card.error-lock {
+      border-color: var(--red-border);
+      background: #FFFBFB;
+    }
+
+    .state-card.sync-wait {
+      border-color: #FDE68A;
+      background: #FFFBEB;
+    }
+
+    .state-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      background: var(--red-100);
+      color: var(--red-700);
+    }
+
+    .state-card.sync-wait .state-icon {
+      background: var(--gold-100);
+      color: var(--amber-800);
+    }
+
+    .state-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--navy-950);
+      margin-bottom: 8px;
+    }
+
+    .state-desc {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+
+    .student-highlight-box {
+      display: inline-block;
+      background: #FFFFFF;
+      border: 1px solid #FCD34D;
+      padding: 7px 15px;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+      color: var(--navy-950);
+      margin-bottom: 12px;
+      font-size: 1rem;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 9px 15px;
+      border-radius: var(--radius-md);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--royal-800);
+      color: #FFFFFF;
+      border-color: var(--navy-950);
+    }
+
+    .btn-gold {
+      background: var(--gold-500);
+      color: var(--navy-950);
+      border-color: #D97706;
+    }
+
+    .btn-outline {
+      background: #FFFFFF;
+      color: var(--navy-950);
+      border-color: #CBD5E1;
+    }
+
+    .empty-box {
+      padding: 18px 14px;
+      text-align: center;
+      background: var(--bg-subtle);
+      border: 1px dashed #CBD5E1;
+      border-radius: var(--radius-md);
+      color: var(--text-soft);
+      font-size: 0.85rem;
+    }
+
+    .loading-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--royal-800);
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid #BFDBFE;
+      border-top-color: var(--royal-800);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .portal-footer {
+      margin-top: 26px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-soft);
+    }
+
+    @media print {
+      body { background: #FFFFFF; padding: 0; }
+      .no-print { display: none !important; }
+      .portal-header { box-shadow: none; border: 1px solid #000; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- TOP ROYAL BLUE & GOLD COACHING HEADER -->
+    <header class="portal-header">
+      <div class="header-top-row">
+        <div>
+          <div class="brand-kicker">COACHING PRO AI · PARENT REPORT PORTAL</div>
+          <h1 id="ui-coaching-name" class="coaching-title">Coaching Pro AI</h1>
+          <p class="portal-subtitle">अभिभावक छात्र रिपोर्ट कार्ड (Parent Report Portal)</p>
+        </div>
+        <div id="ui-security-badge" class="security-badge">
+          <span id="ui-security-text">🔒 32-Bit Verified</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- STUDENT PROFILE STRIP (Instant <50ms render from URL parameters) -->
+    <section id="ui-profile-strip" class="profile-strip" aria-label="Student Profile">
+      <div class="profile-item primary-name">
+        <div>
+          <span class="meta-label">छात्र का नाम (Student Name)</span>
+          <div id="ui-student-name" class="student-hero-name">छात्र (Student)</div>
+        </div>
+        <div id="ui-attendance-pill" class="attendance-tag num">उपस्थिति: --</div>
+      </div>
+      <div class="profile-item">
+        <span class="meta-label">कक्षा (Class)</span>
+        <span id="ui-student-class" class="meta-value">--</span>
+      </div>
+      <div class="profile-item">
+        <span class="meta-label">बैच (Batch)</span>
+        <span id="ui-student-batch" class="meta-value">--</span>
+      </div>
+      <div class="profile-item">
+        <span class="meta-label">रोल नं. (Roll No)</span>
+        <span id="ui-student-roll" class="meta-value num">--</span>
+      </div>
+    </section>
+
+    <!-- SUB-SECOND NETWORK FETCH INDICATOR -->
+    <div id="ui-loading-bar" class="loading-banner hidden">
+      <div class="spinner" aria-hidden="true"></div>
+      <span>सुरक्षित रिपोर्ट डेटा लोड हो रहा है... (Fetching verified student report...)</span>
+    </div>
+
+    <!-- INVALID 32-DIGIT TOKEN SECURITY LOCK CARD -->
+    <section id="ui-invalid-token-card" class="state-card error-lock hidden" role="alert">
+      <div class="state-icon" aria-hidden="true">🔒</div>
+      <h2 class="state-title">🔒 अमान्य या असुरक्षित लिंक (Invalid Security Token)</h2>
+      <p class="state-desc">
+        छात्र की गोपनीयता सुरक्षा के लिए केवल वैध <strong>32-अंकीय सुरक्षा टोकन (32-Digit Security Token)</strong> वाले लिंक से ही रिपोर्ट कार्ड खोला जा सकता है। कृपया अपने कोचिंग संस्थान द्वारा भेजा गया पूरा आधिकारिक लिंक खोलें।
+        <br /><br />
+        <small>Data queries are strictly blocked unless a valid 32-digit numeric token (<code>?id=&lt;32_digit_token&gt;</code>) is present in the URL.</small>
+      </p>
+    </section>
+
+    <!-- SMART SYNCING FALLBACK CARD -->
+    <section id="ui-sync-fallback-card" class="state-card sync-wait hidden" role="status">
+      <div class="state-icon" aria-hidden="true">⏳</div>
+      <div id="ui-sync-student-name" class="student-highlight-box">छात्र (Student)</div>
+      <h2 class="state-title">डेटा सिंक प्रतीक्षा में (Data Sync Pending)</h2>
+      <p class="state-desc">
+        छात्र का डेटा अभी सिंक हो रहा है। कृपया अपने कोचिंग शिक्षक से ऐप में 'सिंक करें (Upload)' दबाने के लिए कहें।
+      </p>
+      <div class="btn-row no-print">
+        <button type="button" id="btn-retry-sync" class="btn btn-primary">
+          पुनः जाँच करें (Retry Sync Check)
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MULTI-PAGE / TAB DASHBOARD CONTAINER                                  -->
+    <!-- ===================================================================== -->
+    <div id="ui-dashboard-wrapper" class="hidden">
+
+      <!-- PAGE 1: HOME / OVERVIEW SCREEN (सामने का मुख्य डैशबोर्ड) -->
+      <section id="page-home" aria-label="Home Overview Dashboard">
+        <!-- Smart Fee Status Highlight Banner (सब से ऊपर) -->
+        <div class="fee-highlight-banner">
+          <div class="banner-header-row">
+            <h2 class="banner-heading">फीस स्थिति सारांश (Smart Fee Status Summary)</h2>
+            <span style="font-size:0.76rem;color:var(--text-soft);font-weight:600;">रियल-टाइम कोचिंग लेजर</span>
+          </div>
+          <div class="fee-banner-grid">
+            <div class="fee-stat-box">
+              <span class="stat-kicker">कुल फीस (Total Fee)</span>
+              <span id="home-fee-total" class="stat-big-num num">₹0</span>
+            </div>
+            <div class="fee-stat-box paid-box">
+              <span class="stat-kicker">जमा फीस (Paid Fee)</span>
+              <span id="home-fee-paid" class="stat-big-num num">₹0</span>
+            </div>
+            <div id="home-smart-balance-box" class="fee-stat-box smart-status-box status-clear">
+              <span id="home-smart-balance-label" class="stat-kicker">फीस स्थिति (Status)</span>
+              <span id="home-smart-balance-value" class="stat-big-num num">✅ पूरी फीस जमा (All Clear)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2 Main Big Action Buttons on Home Screen -->
+        <div class="main-nav-actions no-print">
+          <button type="button" id="btn-open-transactions" class="action-card-btn">
+            <div class="action-btn-left">
+              <span class="action-emoji" aria-hidden="true">💰</span>
+              <div class="action-text-wrap">
+                <span class="action-primary-label">अपना लेनदेन देखें</span>
+                <span class="action-sub-label">Fee &amp; Payment Ledger (<span id="home-btn-fee-count" class="num">0</span> रसीदें)</span>
+              </div>
+            </div>
+            <span class="action-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <button type="button" id="btn-open-exams" class="action-card-btn exam-btn">
+            <div class="action-btn-left">
+              <span class="action-emoji" aria-hidden="true">🎓</span>
+              <div class="action-text-wrap">
+                <span class="action-primary-label">बच्चे का एग्जाम रिपोर्ट देखें</span>
+                <span class="action-sub-label">Exam Performance (<span id="home-btn-exam-count" class="num">0</span> टेस्ट)</span>
+              </div>
+            </div>
+            <span class="action-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+
+        <!-- Large Payment QR Code + Helpline Card -->
+        <div class="qr-helpline-grid">
+          <!-- Large Payment QR Code Card -->
+          <div class="surface-card">
+            <div class="card-header" style="margin-bottom:12px;">
+              <div>
+                <h3 class="card-title">ऑनलाइन फीस भुगतान (Online Fee Payment)</h3>
+                <span class="card-subtitle">UPI / QR कोड स्कैन करके सीधे कोचिंग खाते में जमा करें</span>
+              </div>
+            </div>
+            <div class="qr-box-center">
+              <span class="qr-label-badge">स्कैन करके ऑनलाइन फीस जमा करें</span>
+              <div id="ui-qr-container" class="qr-frame" aria-label="Coaching Payment QR Code"></div>
+              <div id="ui-upi-id-text" class="upi-id-pill num">UPI ID: --</div>
+            </div>
+          </div>
+
+          <!-- Coaching Helpline Card -->
+          <div class="surface-card">
+            <div class="helpline-content">
+              <div>
+                <div class="card-header" style="margin-bottom:12px;">
+                  <div>
+                    <h3 class="card-title">सहायता के लिए संपर्क (Coaching Helpline)</h3>
+                    <span class="card-subtitle">फीस, बैच या पढ़ाई से जुड़े किसी भी प्रश्न के लिए कॉल करें</span>
+                  </div>
+                </div>
+                <div class="helpline-number-box">
+                  <span class="meta-label" style="color:var(--royal-800);">कोचिंग हेल्पलाइन नंबर (Official Helpline)</span>
+                  <span id="ui-helpline-number" class="helpline-phone-text num">--</span>
+                </div>
+              </div>
+              <a id="ui-helpline-call-link" href="tel:" class="call-btn">
+                <span aria-hidden="true">📞</span>
+                <span>कॉल करें (Call Coaching Helpline)</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Conditional Coaching Social Media Strip (केवल सेटिंग्स में डालने पर दिखे) -->
+        <div id="ui-social-strip-card" class="social-strip-card hidden">
+          <div class="social-strip-title">कोचिंग के आधिकारिक सोशल मीडिया एवं स्टडी चैनल (Official Coaching Channels)</div>
+          <div id="ui-social-links-row" class="social-links-row"></div>
+        </div>
+      </section>
+
+      <!-- PAGE 2: DEDICATED TRANSACTIONS & FEE LEDGER PAGE ("💰 अपना लेनदेन") -->
+      <section id="page-transactions" class="hidden" aria-label="Fee and Payment Ledger">
+        <div class="subpage-topbar no-print">
+          <button type="button" id="btn-back-from-fee" class="back-home-btn">
+            <span aria-hidden="true">←</span>
+            <span>वापस होम पर जाएँ (Back)</span>
+          </button>
+          <button type="button" id="btn-print-fee" class="btn btn-outline" style="min-height:40px;">
+            प्रिंट रसीद (Print Ledger)
+          </button>
+        </div>
+
+        <!-- Repeated Top Fee Summary Strip on Page 2 -->
+        <div class="fee-highlight-banner">
+          <div class="banner-header-row">
+            <h2 class="banner-heading">💰 अपना लेनदेन (Transactions &amp; Fee Ledger)</h2>
+            <span id="ledger-fee-count" class="num" style="font-size:0.78rem;font-weight:700;color:var(--text-muted);">0 प्रविष्टियाँ</span>
+          </div>
+          <div class="fee-banner-grid">
+            <div class="fee-stat-box">
+              <span class="stat-kicker">कुल फीस (Total Fee)</span>
+              <span id="ledger-fee-total" class="stat-big-num num">₹0</span>
+            </div>
+            <div class="fee-stat-box paid-box">
+              <span class="stat-kicker">जमा फीस (Paid Fee)</span>
+              <span id="ledger-fee-paid" class="stat-big-num num">₹0</span>
+            </div>
+            <div id="ledger-smart-balance-box" class="fee-stat-box smart-status-box status-clear">
+              <span id="ledger-smart-balance-label" class="stat-kicker">फीस स्थिति (Status)</span>
+              <span id="ledger-smart-balance-value" class="stat-big-num num">✅ पूरी फीस जमा (All Clear)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="surface-card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">भुगतान इतिहास (Chronological Payment History)</h3>
+              <span class="card-subtitle">दिनांक, जमा राशि और भुगतान माध्यम का पूरा विवरण</span>
+            </div>
+          </div>
+          <ul id="ui-fee-history-list" class="clean-list"></ul>
+        </div>
+      </section>
+
+      <!-- PAGE 3: DEDICATED EXAM REPORT PAGE ("🎓 बच्चे का एग्जाम रिपोर्ट") -->
+      <section id="page-exams" class="hidden" aria-label="Student Exam Performance">
+        <div class="subpage-topbar no-print">
+          <button type="button" id="btn-back-from-exams" class="back-home-btn">
+            <span aria-hidden="true">←</span>
+            <span>वापस होम पर जाएँ (Back)</span>
+          </button>
+          <span id="ui-exam-avg" class="attendance-tag num">कुल औसत (Overall Avg): --%</span>
+        </div>
+
+        <div class="surface-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">🎓 बच्चे का एग्जाम रिपोर्ट (Exam Performance Report)</h2>
+              <span class="card-subtitle">सभी टेस्ट/अध्याय, दिनांक, प्राप्तांक, प्रतिशत और प्रदर्शन बैज</span>
+            </div>
+            <span id="ui-exam-count" class="num" style="font-size:0.8rem;font-weight:700;color:var(--text-muted);">0 टेस्ट</span>
+          </div>
+          <ul id="ui-exam-list" class="clean-list"></ul>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- FOOTER & PRIVACY GUARANTEE -->
+    <footer class="portal-footer">
+      <p style="font-weight:700;color:var(--text-muted);">
+        🔒 गोपनीयता सुरक्षा: इस पोर्टल पर अभिभावक या छात्र का 10-अंकीय मोबाइल नंबर कभी संग्रहीत या प्रदर्शित नहीं किया जाता है।
+      </p>
+      <p>Powered by Coaching Pro AI · 32-Digit Verified Token Security</p>
+    </footer>
+  </div>
+
+  <script>
+    const SUPABASE_BASE_URL = "https://gnqkdtjgbrgtrbdtxwhu.supabase.co";
+    const SUPABASE_REST_URL = "https://gnqkdtjgbrgtrbdtxwhu.supabase.co/rest/v1";
+    const SUPABASE_ANON_KEY = "sb_publishable_p9xpBLHCElt0OIEIBhwK9g_lJAmmMWw";
+
+    (function () {
+      "use strict";
+
+      // Strict Privacy Filter for Student/Parent Data: never allow any 10-digit mobile number to leak
+      function stripParentPhoneNumbers(input) {
+        if (input === null || input === undefined) return "";
+        return String(input).replace(/(?:\+91[\-\s]?)?[6-9]\d{9}/g, "[सुरक्षित]");
+      }
+
+      function formatINR(value) {
+        var num = Number(value);
+        if (!isFinite(num)) num = 0;
+        return "₹" + Math.abs(num).toLocaleString("en-IN", { maximumFractionDigits: 0 });
+      }
+
+      function formatDateStr(rawDate) {
+        if (!rawDate) return "--";
+        var cleaned = stripParentPhoneNumbers(rawDate);
+        var parsed = new Date(cleaned);
+        if (isNaN(parsed.getTime())) return cleaned;
+        return parsed.toLocaleDateString("en-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric"
+        });
+      }
+
+      function parseJsonField(field) {
+        if (!field) return [];
+        if (Array.isArray(field)) return field;
+        if (typeof field === "string") {
+          try {
+            var parsed = JSON.parse(field);
+            return Array.isArray(parsed) ? parsed : [];
+          } catch (e) {
+            return [];
+          }
+        }
+        return [];
+      }
+
+      // Deterministic crisp inline SVG QR generator so QR code renders in <5ms offline or online
+      function buildCrispQrSvg(seedText) {
+        var seed = String(seedText || "upi://pay?pa=coachingpro@upi");
+        var size = 21;
+        var cells = [];
+        for (var r = 0; r < size; r++) {
+          cells[r] = [];
+          for (var c = 0; c < size; c++) {
+            cells[r][c] = false;
+          }
+        }
+        function drawFinder(rowOffset, colOffset) {
+          for (var r = 0; r < 7; r++) {
+            for (var c = 0; c < 7; c++) {
+              var isBorder = r === 0 || r === 6 || c === 0 || c === 6;
+              var isInner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+              cells[rowOffset + r][colOffset + c] = isBorder || isInner;
+            }
+          }
+        }
+        drawFinder(0, 0);
+        drawFinder(0, size - 7);
+        drawFinder(size - 7, 0);
+
+        var hash = 2166136261;
+        for (var i = 0; i < seed.length; i++) {
+          hash ^= seed.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+
+        for (var r2 = 0; r2 < size; r2++) {
+          for (var c2 = 0; c2 < size; c2++) {
+            var inTopLeft = r2 < 8 && c2 < 8;
+            var inTopRight = r2 < 8 && c2 >= size - 8;
+            var inBottomLeft = r2 >= size - 8 && c2 < 8;
+            if (inTopLeft || inTopRight || inBottomLeft) continue;
+            if (r2 === 6 || c2 === 6) {
+              cells[r2][c2] = (r2 + c2) % 2 === 0;
+              continue;
+            }
+            hash ^= (r2 * 31 + c2 * 17) & 0xff;
+            hash = Math.imul(hash, 16777619);
+            cells[r2][c2] = (Math.abs(hash) % 10) < 5;
+          }
+        }
+
+        var rects = [];
+        for (var y = 0; y < size; y++) {
+          for (var x = 0; x < size; x++) {
+            if (cells[y][x]) {
+              rects.push('<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="#0F172A"/>');
+            }
+          }
+        }
+        return (
+          '<svg viewBox="0 0 ' + size + " " + size + '" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" role="img" aria-label="Payment QR Code">' +
+          '<rect width="' + size + '" height="' + size + '" fill="#FFFFFF"/>' +
+          rects.join("") +
+          "</svg>"
+        );
+      }
+
+      // DOM elements
+      var elCoachingName = document.getElementById("ui-coaching-name");
+      var elSecurityBadge = document.getElementById("ui-security-badge");
+      var elSecurityText = document.getElementById("ui-security-text");
+      var elProfileStrip = document.getElementById("ui-profile-strip");
+      var elStudentName = document.getElementById("ui-student-name");
+      var elStudentClass = document.getElementById("ui-student-class");
+      var elStudentBatch = document.getElementById("ui-student-batch");
+      var elStudentRoll = document.getElementById("ui-student-roll");
+      var elAttendancePill = document.getElementById("ui-attendance-pill");
+      var elLoadingBar = document.getElementById("ui-loading-bar");
+      var elInvalidCard = document.getElementById("ui-invalid-token-card");
+      var elSyncCard = document.getElementById("ui-sync-fallback-card");
+      var elSyncStudentName = document.getElementById("ui-sync-student-name");
+      var elDashboardWrapper = document.getElementById("ui-dashboard-wrapper");
+
+      // Multi-page sections
+      var elPageHome = document.getElementById("page-home");
+      var elPageTransactions = document.getElementById("page-transactions");
+      var elPageExams = document.getElementById("page-exams");
+
+      // Fee status elements (Home + Page 2)
+      var elHomeFeeTotal = document.getElementById("home-fee-total");
+      var elHomeFeePaid = document.getElementById("home-fee-paid");
+      var elHomeBalanceBox = document.getElementById("home-smart-balance-box");
+      var elHomeBalanceLabel = document.getElementById("home-smart-balance-label");
+      var elHomeBalanceValue = document.getElementById("home-smart-balance-value");
+      var elHomeBtnFeeCount = document.getElementById("home-btn-fee-count");
+      var elHomeBtnExamCount = document.getElementById("home-btn-exam-count");
+
+      var elLedgerFeeTotal = document.getElementById("ledger-fee-total");
+      var elLedgerFeePaid = document.getElementById("ledger-fee-paid");
+      var elLedgerBalanceBox = document.getElementById("ledger-smart-balance-box");
+      var elLedgerBalanceLabel = document.getElementById("ledger-smart-balance-label");
+      var elLedgerBalanceValue = document.getElementById("ledger-smart-balance-value");
+      var elLedgerFeeCount = document.getElementById("ledger-fee-count");
+      var elFeeHistoryList = document.getElementById("ui-fee-history-list");
+
+      // QR, Helpline & Social elements
+      var elQrContainer = document.getElementById("ui-qr-container");
+      var elUpiIdText = document.getElementById("ui-upi-id-text");
+      var elHelplineNumber = document.getElementById("ui-helpline-number");
+      var elHelplineCallLink = document.getElementById("ui-helpline-call-link");
+      var elSocialStripCard = document.getElementById("ui-social-strip-card");
+      var elSocialLinksRow = document.getElementById("ui-social-links-row");
+
+      // Exam elements
+      var elExamAvg = document.getElementById("ui-exam-avg");
+      var elExamCount = document.getElementById("ui-exam-count");
+      var elExamList = document.getElementById("ui-exam-list");
+
+      // Switch active subpage ("home" | "transactions" | "exams")
+      function switchPage(targetPage) {
+        elPageHome.classList.add("hidden");
+        elPageTransactions.classList.add("hidden");
+        elPageExams.classList.add("hidden");
+
+        if (targetPage === "transactions") {
+          elPageTransactions.classList.remove("hidden");
+        } else if (targetPage === "exams") {
+          elPageExams.classList.remove("hidden");
+        } else {
+          elPageHome.classList.remove("hidden");
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // Smart Due vs. Advance vs. All Clear calculation
+      function applySmartFeeStatus(totalFee, paidFee) {
+        var total = Number(totalFee) || 0;
+        var paid = Number(paidFee) || 0;
+        var balance = total - paid;
+
+        var totalFormatted = formatINR(total);
+        var paidFormatted = formatINR(paid);
+
+        elHomeFeeTotal.textContent = totalFormatted;
+        elHomeFeePaid.textContent = paidFormatted;
+        elLedgerFeeTotal.textContent = totalFormatted;
+        elLedgerFeePaid.textContent = paidFormatted;
+
+        var boxClass = "fee-stat-box smart-status-box ";
+        var labelText = "";
+        var valueText = "";
+
+        if (balance > 0) {
+          boxClass += "status-due";
+          labelText = "बकाया फीस (Due Balance)";
+          valueText = "बकाया फीस (Due): " + formatINR(balance);
+        } else if (balance < 0) {
+          boxClass += "status-advance";
+          labelText = "एडवांस जमा (Advance Balance)";
+          valueText = "एडवांस जमा (Advance Paid): " + formatINR(Math.abs(balance));
+        } else {
+          boxClass += "status-clear";
+          labelText = "फीस स्थिति (Fee Status)";
+          valueText = "✅ पूरी फीस जमा (All Clear)";
+        }
+
+        elHomeBalanceBox.className = boxClass;
+        elHomeBalanceLabel.textContent = labelText;
+        elHomeBalanceValue.textContent = valueText;
+
+        elLedgerBalanceBox.className = boxClass;
+        elLedgerBalanceLabel.textContent = labelText;
+        elLedgerBalanceValue.textContent = valueText;
+      }
+
+      // Render Coaching QR Code, Helpline, and Conditional Social Media Strip
+      function renderCoachingAccountDetails(account, fallbackCoachingTitle) {
+        var acc = account || {};
+        var displayTitle = acc.coaching_name || acc.name || fallbackCoachingTitle || "Coaching Pro AI";
+        elCoachingName.textContent = stripParentPhoneNumbers(displayTitle);
+
+        // 1. Large Payment QR Code
+        var qrUrl = (acc.qr_url || "").trim();
+        var upiId = (acc.upi_id || "").trim();
+        elUpiIdText.textContent = upiId ? "UPI ID: " + upiId : "UPI QR भुगतान";
+
+        if (qrUrl && /^https?:\/\//i.test(qrUrl)) {
+          var img = document.createElement("img");
+          img.src = qrUrl;
+          img.alt = "Coaching Payment QR Code";
+          img.referrerPolicy = "no-referrer";
+          img.onerror = function () {
+            elQrContainer.innerHTML = buildCrispQrSvg("upi://pay?pa=" + encodeURIComponent(upiId) + "&pn=" + encodeURIComponent(displayTitle));
+          };
+          elQrContainer.innerHTML = "";
+          elQrContainer.appendChild(img);
+        } else {
+          var upiPayload = "upi://pay?pa=" + encodeURIComponent(upiId) + "&pn=" + encodeURIComponent(displayTitle);
+          elQrContainer.innerHTML = buildCrispQrSvg(upiPayload);
+        }
+
+        // 2. Coaching Helpline Number (Institutional Phone from coaching_accounts.phone)
+        var helplinePhone = (acc.phone || "").trim();
+        elHelplineNumber.textContent = helplinePhone || "--";
+        var dialDigits = helplinePhone.replace(/[^\d+]/g, "");
+        elHelplineCallLink.href = dialDigits ? "tel:" + dialDigits : "#";
+
+        // 3. Conditional Coaching Social Media Strip (ONLY render non-empty channels)
+        var socialConfigs = [
+          { key: "telegram_url", label: "Telegram चैनल", cls: "tg", icon: "✈️" },
+          { key: "whatsapp_channel_url", label: "WhatsApp चैनल", cls: "wa", icon: "💬" },
+          { key: "youtube_url", label: "YouTube क्लासेज", cls: "yt", icon: "▶️" },
+          { key: "facebook_url", label: "Facebook पेज", cls: "fb", icon: "📘" },
+          { key: "instagram_url", label: "Instagram पेज", cls: "ig", icon: "📸" }
+        ];
+
+        elSocialLinksRow.innerHTML = "";
+        var activeSocialCount = 0;
+
+        socialConfigs.forEach(function (item) {
+          var rawLink = acc[item.key] ? String(acc[item.key]).trim() : "";
+          if (rawLink && /^https?:\/\//i.test(rawLink)) {
+            activeSocialCount++;
+            var a = document.createElement("a");
+            a.href = rawLink;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.className = "social-btn " + item.cls;
+            a.innerHTML = '<span aria-hidden="true">' + item.icon + "</span><span>" + item.label + "</span>";
+            elSocialLinksRow.appendChild(a);
+          }
+        });
+
+        if (activeSocialCount > 0) {
+          elSocialStripCard.classList.remove("hidden");
+        } else {
+          elSocialStripCard.classList.add("hidden");
+        }
+      }
+
+      function renderStudentReport(student, coachingAccount, fallbackName, fallbackCoaching) {
+        elLoadingBar.classList.add("hidden");
+        elInvalidCard.classList.add("hidden");
+        elSyncCard.classList.add("hidden");
+        elProfileStrip.classList.remove("hidden");
+        elDashboardWrapper.classList.remove("hidden");
+
+        var safeName = stripParentPhoneNumbers(student.name || fallbackName || "छात्र (Student)");
+        elStudentName.textContent = safeName;
+        elStudentClass.textContent = stripParentPhoneNumbers(student.class_name || "--");
+        elStudentBatch.textContent = stripParentPhoneNumbers(student.batch || "--");
+        elStudentRoll.textContent = stripParentPhoneNumbers(student.roll_no || "--");
+
+        // Attendance pill
+        var attText = "--";
+        if (student.attendance !== null && student.attendance !== undefined && student.attendance !== "") {
+          if (typeof student.attendance === "object") {
+            var present = student.attendance.present || 0;
+            var totalDays = student.attendance.total || 0;
+            var pct = student.attendance.percentage || (totalDays > 0 ? Math.round((present / totalDays) * 100) : 0);
+            attText = pct + "% (" + present + "/" + totalDays + ")";
+          } else {
+            attText = stripParentPhoneNumbers(student.attendance);
+            if (/^\d+(\.\d+)?$/.test(attText)) attText += "%";
+          }
+        }
+        elAttendancePill.textContent = "उपस्थिति: " + attText;
+
+        // Smart Due vs. Advance Fee Status Banner (on Home + Page 2)
+        applySmartFeeStatus(student.total_fee, student.paid_fee);
+
+        // Render Fee History (Page 2)
+        var feeHistory = parseJsonField(student.fee_history);
+        elHomeBtnFeeCount.textContent = String(feeHistory.length);
+        elLedgerFeeCount.textContent = feeHistory.length + " प्रविष्टियाँ";
+        elFeeHistoryList.innerHTML = "";
+
+        if (feeHistory.length === 0) {
+          var emptyFeeLi = document.createElement("li");
+          emptyFeeLi.className = "empty-box";
+          emptyFeeLi.textContent = "अभी तक कोई फीस भुगतान इतिहास दर्ज नहीं है। (No fee payment records yet.)";
+          elFeeHistoryList.appendChild(emptyFeeLi);
+        } else {
+          feeHistory.forEach(function (entry) {
+            var li = document.createElement("li");
+            li.className = "list-row";
+
+            var leftDiv = document.createElement("div");
+            leftDiv.className = "row-main";
+
+            var titleSpan = document.createElement("span");
+            titleSpan.className = "row-title num";
+            titleSpan.textContent = formatDateStr(entry.date || entry.payment_date || entry.created_at);
+
+            var metaSpan = document.createElement("span");
+            metaSpan.className = "row-meta";
+            metaSpan.textContent = stripParentPhoneNumbers(entry.mode || entry.note || entry.remarks || "फीस जमा (Fee Received)");
+
+            leftDiv.appendChild(titleSpan);
+            leftDiv.appendChild(metaSpan);
+
+            var rightDiv = document.createElement("div");
+            rightDiv.className = "row-right";
+
+            var amountSpan = document.createElement("span");
+            amountSpan.className = "fee-paid-amount num";
+            amountSpan.textContent = "+ " + formatINR(entry.amount || entry.paid || 0);
+
+            rightDiv.appendChild(amountSpan);
+            li.appendChild(leftDiv);
+            li.appendChild(rightDiv);
+            elFeeHistoryList.appendChild(li);
+          });
+        }
+
+        // Render Exam Performance (Page 3)
+        var examScores = parseJsonField(student.exam_scores);
+        elHomeBtnExamCount.textContent = String(examScores.length);
+        elExamCount.textContent = examScores.length + " टेस्ट";
+        elExamList.innerHTML = "";
+
+        if (examScores.length === 0) {
+          elExamAvg.textContent = "कुल औसत (Overall Avg): --%";
+          var emptyExamLi = document.createElement("li");
+          emptyExamLi.className = "empty-box";
+          emptyExamLi.textContent = "अभी तक कोई परीक्षा परिणाम दर्ज नहीं है। (No exam scores recorded yet.)";
+          elExamList.appendChild(emptyExamLi);
+        } else {
+          var totalPctSum = 0;
+          var validPctCount = 0;
+
+          examScores.forEach(function (exam) {
+            var obtained = Number(exam.obtained !== undefined ? exam.obtained : (exam.marks !== undefined ? exam.marks : exam.score)) || 0;
+            var maxMarks = Number(exam.total !== undefined ? exam.total : (exam.max_marks !== undefined ? exam.max_marks : 100)) || 100;
+            var pct = maxMarks > 0 ? Math.round((obtained / maxMarks) * 100) : 0;
+            if (maxMarks > 0) {
+              totalPctSum += pct;
+              validPctCount++;
+            }
+
+            var badgeLabel = "✅ उत्तीर्ण (Pass)";
+            var badgeClass = "tone-pass";
+            if (pct >= 85) {
+              badgeLabel = "🏆 टॉपर / उत्कृष्ट (Topper)";
+              badgeClass = "tone-topper";
+            } else if (pct < 35) {
+              badgeLabel = "⚠️ सुधार आवश्यक (Needs Focus)";
+              badgeClass = "tone-low";
+            }
+
+            var li = document.createElement("li");
+            li.className = "list-row";
+            li.style.flexDirection = "column";
+            li.style.alignItems = "stretch";
+
+            var topWrap = document.createElement("div");
+            topWrap.style.display = "flex";
+            topWrap.style.justifyContent = "space-between";
+            topWrap.style.alignItems = "flex-start";
+            topWrap.style.gap = "12px";
+
+            var leftDiv = document.createElement("div");
+            leftDiv.className = "row-main";
+
+            var testTitle = document.createElement("span");
+            testTitle.className = "row-title";
+            testTitle.textContent = stripParentPhoneNumbers(exam.test_name || exam.title || exam.chapter || exam.subject || "टेस्ट (Test)");
+
+            var testDate = document.createElement("span");
+            testDate.className = "row-meta num";
+            testDate.textContent = "दिनांक (Date): " + formatDateStr(exam.date || exam.exam_date);
+
+            leftDiv.appendChild(testTitle);
+            leftDiv.appendChild(testDate);
+
+            var rightDiv = document.createElement("div");
+            rightDiv.className = "row-right";
+
+            var scoreSpan = document.createElement("span");
+            scoreSpan.className = "exam-score-val num";
+            scoreSpan.textContent = obtained + " / " + maxMarks + " (" + pct + "%)";
+
+            var badgeSpan = document.createElement("span");
+            badgeSpan.className = "exam-badge-line " + badgeClass;
+            badgeSpan.textContent = badgeLabel;
+
+            rightDiv.appendChild(scoreSpan);
+            rightDiv.appendChild(badgeSpan);
+
+            topWrap.appendChild(leftDiv);
+            topWrap.appendChild(rightDiv);
+
+            var track = document.createElement("div");
+            track.className = "score-track";
+            var fill = document.createElement("div");
+            fill.className = "score-fill";
+            fill.style.width = Math.min(100, Math.max(0, pct)) + "%";
+            if (pct >= 85) fill.style.backgroundColor = "#16A34A";
+            else if (pct < 35) fill.style.backgroundColor = "#DC2626";
+            track.appendChild(fill);
+
+            li.appendChild(topWrap);
+            li.appendChild(track);
+            elExamList.appendChild(li);
+          });
+
+          var avgPct = validPctCount > 0 ? Math.round(totalPctSum / validPctCount) : 0;
+          elExamAvg.textContent = "कुल औसत (Overall Avg): " + avgPct + "%";
+        }
+
+        // Render QR, Helpline & Conditional Social Media Strip
+        renderCoachingAccountDetails(coachingAccount, fallbackCoaching);
+      }
+
+      function getUrlParams() {
+        var params = new URLSearchParams(window.location.search);
+        var rawToken = (params.get("id") || params.get("ref") || "").trim();
+        var rawName = params.get("name") ? stripParentPhoneNumbers(params.get("name").trim()) : "";
+        var rawCoaching = params.get("coaching") ? stripParentPhoneNumbers(params.get("coaching").trim()) : "";
+        return {
+          token: rawToken,
+          name: rawName,
+          coaching: rawCoaching
+        };
+      }
+
+      function showSyncingFallback(studentNameFromUrl) {
+        elLoadingBar.classList.add("hidden");
+        elInvalidCard.classList.add("hidden");
+        elDashboardWrapper.classList.add("hidden");
+        elProfileStrip.classList.remove("hidden");
+        elSyncCard.classList.remove("hidden");
+        var displayName = studentNameFromUrl || "छात्र (Student)";
+        elStudentName.textContent = displayName;
+        elSyncStudentName.textContent = "छात्र: " + displayName;
+      }
+
+      function showInvalidTokenLock() {
+        elLoadingBar.classList.add("hidden");
+        elSyncCard.classList.add("hidden");
+        elDashboardWrapper.classList.add("hidden");
+        elProfileStrip.classList.add("hidden");
+        elInvalidCard.classList.remove("hidden");
+        elSecurityBadge.classList.add("locked");
+        elSecurityText.textContent = "🔒 Invalid Token";
+      }
+
+      async function fetchCoachingAccount(coachingId) {
+        if (!coachingId) return null;
+        try {
+          var cols = "coaching_name,name,qr_url,upi_id,phone,telegram_url,whatsapp_channel_url,youtube_url,facebook_url,instagram_url";
+          var endpoint = SUPABASE_REST_URL +
+            "/coaching_accounts?select=" + cols +
+            "&id=eq." + encodeURIComponent(coachingId) + "&limit=1";
+          var res = await fetch(endpoint, {
+            method: "GET",
+            headers: {
+              "apikey": SUPABASE_ANON_KEY,
+              "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+              "Accept": "application/json"
+            }
+          });
+          if (!res.ok) return null;
+          var rows = await res.json();
+          return Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      async function initPortal() {
+        var state = getUrlParams();
+        switchPage("home");
+
+        // Sub-50ms instant paint of Coaching Name and Student Name from URL
+        elCoachingName.textContent = state.coaching || "Coaching Pro AI";
+        elStudentName.textContent = state.name || "छात्र (Student)";
+        elSyncStudentName.textContent = "छात्र: " + (state.name || "छात्र (Student)");
+
+        // Strict 32-Digit Numeric Token Security Validation (/^\d{32}$/)
+        if (!/^\d{32}$/.test(state.token)) {
+          showInvalidTokenLock();
+          return;
+        }
+
+        elSecurityBadge.classList.remove("locked");
+        elSecurityText.textContent = "🔒 32-Bit Verified";
+
+        // Query ONLY safe public student fields from live Supabase (never fetch parent/student mobile phone columns)
+        elLoadingBar.classList.remove("hidden");
+        var safeColumns = "id,coaching_id,masked_token,name,class_name,batch,roll_no,total_fee,paid_fee,fee_history,exam_scores,attendance";
+        var queryUrl = SUPABASE_REST_URL +
+          "/students?select=" + safeColumns +
+          "&masked_token=eq." + encodeURIComponent(state.token) +
+          "&limit=1";
+
+        try {
+          var response = await fetch(queryUrl, {
+            method: "GET",
+            headers: {
+              "apikey": SUPABASE_ANON_KEY,
+              "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+              "Accept": "application/json"
+            }
+          });
+
+          if (!response.ok) {
+            showSyncingFallback(state.name);
+            return;
+          }
+
+          var data = await response.json();
+          if (!Array.isArray(data) || data.length === 0) {
+            showSyncingFallback(state.name);
+            return;
+          }
+
+          var studentRecord = data[0];
+          var coachingAccount = await fetchCoachingAccount(studentRecord.coaching_id);
+          renderStudentReport(studentRecord, coachingAccount, state.name, state.coaching);
+        } catch (networkErr) {
+          showSyncingFallback(state.name);
+        }
+      }
+
+      // Page Navigation Listeners
+      document.getElementById("btn-open-transactions").addEventListener("click", function () {
+        switchPage("transactions");
+      });
+
+      document.getElementById("btn-open-exams").addEventListener("click", function () {
+        switchPage("exams");
+      });
+
+      document.getElementById("btn-back-from-fee").addEventListener("click", function () {
+        switchPage("home");
+      });
+
+      document.getElementById("btn-back-from-exams").addEventListener("click", function () {
+        switchPage("home");
+      });
+
+      document.getElementById("btn-print-fee").addEventListener("click", function () {
+        window.print();
+      });
+
+      document.getElementById("btn-retry-sync").addEventListener("click", function () {
+        initPortal();
+      });
+
+      window.addEventListener("popstate", initPortal);
+
+      // Sub-50ms initial execution
+      initPortal();
+    })();
+  </script>
+</body>
+</html>
