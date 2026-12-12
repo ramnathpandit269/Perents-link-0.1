@@ -5,15 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <meta name="theme-color" content="#0F172A" />
   <title>Coaching Pro AI - अभिभावक छात्र रिपोर्ट कार्ड</title>
-  <meta name="description" content="Coaching Pro AI - अभिभावक छात्र रिपोर्ट कार्ड: सुरक्षित 32-अंकीय लिंक द्वारा फीस विवरण, भुगतान इतिहास और परीक्षा परिणाम देखें।" />
+  <meta name="description" content="Coaching Pro AI - अभिभावक छात्र रिपोर्ट कार्ड: छात्र की उपस्थिति, फीस स्थिति, बकाया/एडवांस विवरण और परीक्षा परिणाम देखें।" />
   <meta property="og:site_name" content="Coaching Pro AI" />
   <meta property="og:title" content="Coaching Pro AI - अभिभावक छात्र रिपोर्ट कार्ड" />
-  <meta property="og:description" content="फीस विवरण, भुगतान रसीद और बच्चे के परीक्षा परिणाम देखने के लिए सुरक्षित अभिभावक पोर्टल (Verified Parent Student Report Card)।" />
+  <meta property="og:description" content="छात्र की उपस्थिति, जमा/बकाया फीस, एडवांस बैलेंस और परीक्षा परिणाम देखने के लिए आधिकारिक अभिभावक रिपोर्ट पोर्टल।" />
+  <meta property="og:image" content="/og-preview.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Coaching Pro AI - अभिभावक छात्र रिपोर्ट कार्ड" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="hi_IN" />
-  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Coaching Pro AI - अभिभावक छात्र रिपोर्ट कार्ड" />
-  <meta name="twitter:description" content="फीस विवरण, भुगतान रसीद और बच्चे के परीक्षा परिणाम देखने के लिए सुरक्षित अभिभावक पोर्टल।" />
+  <meta name="twitter:description" content="छात्र की उपस्थिति, जमा/बकाया फीस, एडवांस बैलेंस और परीक्षा परिणाम देखने के लिए आधिकारिक अभिभावक रिपोर्ट पोर्टल।" />
+  <meta name="twitter:image" content="/og-preview.png" />
   <style>
     :root {
       --navy-950: #0F172A;
@@ -282,7 +288,7 @@
 
     .fee-stat-box.paid-box {
       background: #F0FDF4;
-      border-color: #BBF7D0;
+      border: 1.5px solid #86EFAC;
     }
 
     .fee-stat-box.smart-status-box {
@@ -298,17 +304,17 @@
 
     .fee-stat-box.status-due {
       background: var(--red-100);
-      border-color: var(--red-border);
+      border: 2px solid var(--red-600);
     }
 
     .fee-stat-box.status-advance {
       background: var(--green-100);
-      border-color: var(--green-border);
+      border: 2px solid var(--green-600);
     }
 
     .fee-stat-box.status-clear {
       background: var(--green-100);
-      border-color: var(--green-border);
+      border: 1.5px solid var(--green-border);
     }
 
     .stat-kicker {
@@ -325,6 +331,7 @@
 
     .status-due .stat-kicker {
       color: var(--red-700);
+      font-weight: 800;
     }
 
     .stat-big-num {
@@ -337,10 +344,40 @@
     .status-advance .stat-big-num,
     .status-clear .stat-big-num {
       color: var(--green-700);
+      font-weight: 900;
     }
 
     .status-due .stat-big-num {
       color: var(--red-700);
+      font-weight: 900;
+    }
+
+    .stat-sub-note {
+      font-size: 0.76rem;
+      font-weight: 800;
+      margin-top: 2px;
+      color: var(--red-700);
+    }
+
+    .status-advance .stat-sub-note,
+    .status-clear .stat-sub-note {
+      color: var(--green-700);
+    }
+
+    .advance-credit-strip {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--green-100);
+      border: 1.5px solid var(--green-600);
+      color: var(--green-700);
+      font-size: 0.88rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     /* 2 Main Big Action Buttons on Home Screen */
@@ -935,28 +972,26 @@
       <span>सुरक्षित रिपोर्ट डेटा लोड हो रहा है... (Fetching verified student report...)</span>
     </div>
 
-    <!-- INVALID 32-DIGIT TOKEN SECURITY LOCK CARD -->
+    <!-- INVALID TOKEN / MISSING LINK SECURITY LOCK CARD -->
     <section id="ui-invalid-token-card" class="state-card error-lock hidden" role="alert">
       <div class="state-icon" aria-hidden="true">🔒</div>
-      <h2 class="state-title">🔒 अमान्य या असुरक्षित लिंक (Invalid Security Token)</h2>
+      <h2 class="state-title">🔒 अमान्य या अधूरा लिंक (Invalid Report Link)</h2>
       <p class="state-desc">
-        छात्र की गोपनीयता सुरक्षा के लिए केवल वैध <strong>32-अंकीय सुरक्षा टोकन (32-Digit Security Token)</strong> वाले लिंक से ही रिपोर्ट कार्ड खोला जा सकता है। कृपया अपने कोचिंग संस्थान द्वारा भेजा गया पूरा आधिकारिक लिंक खोलें।
-        <br /><br />
-        <small>Data queries are strictly blocked unless a valid 32-digit numeric token (<code>?id=&lt;32_digit_token&gt;</code>) is present in the URL.</small>
+        छात्र की गोपनीयता सुरक्षा के लिए कृपया अपने कोचिंग संस्थान द्वारा भेजा गया पूरा आधिकारिक रिपोर्ट लिंक (<code>?id=...</code> या <code>?token=...</code>) खोलें।
       </p>
     </section>
 
-    <!-- SMART SYNCING FALLBACK CARD -->
+    <!-- STUDENT RECORD NOT FOUND / RETRY CARD -->
     <section id="ui-sync-fallback-card" class="state-card sync-wait hidden" role="status">
       <div class="state-icon" aria-hidden="true">⏳</div>
       <div id="ui-sync-student-name" class="student-highlight-box">छात्र (Student)</div>
-      <h2 class="state-title">डेटा सिंक प्रतीक्षा में (Data Sync Pending)</h2>
+      <h2 class="state-title">रिपोर्ट विवरण उपलब्ध नहीं मिला (Report Updating)</h2>
       <p class="state-desc">
-        छात्र का डेटा अभी सिंक हो रहा है। कृपया अपने कोचिंग शिक्षक से ऐप में 'सिंक करें (Upload)' दबाने के लिए कहें।
+        इस लिंक के लिए छात्र का रिकॉर्ड अभी अपडेट हो रहा है। कृपया कुछ क्षण बाद पुनः प्रयास करें या अपने कोचिंग संस्थान से नया लिंक प्राप्त करें।
       </p>
       <div class="btn-row no-print">
         <button type="button" id="btn-retry-sync" class="btn btn-primary">
-          पुनः जाँच करें (Retry Sync Check)
+          पुनः लोड करें (Reload Report)
         </button>
       </div>
     </section>
@@ -986,7 +1021,12 @@
             <div id="home-smart-balance-box" class="fee-stat-box smart-status-box status-clear">
               <span id="home-smart-balance-label" class="stat-kicker">फीस स्थिति (Status)</span>
               <span id="home-smart-balance-value" class="stat-big-num num">✅ पूरी फीस जमा (All Clear)</span>
+              <span id="home-smart-balance-sub" class="stat-sub-note num hidden"></span>
             </div>
+          </div>
+          <div id="home-advance-extra" class="advance-credit-strip hidden">
+            <span>💚 एडवांस क्रेडिट (Advance Balance)</span>
+            <span id="home-advance-extra-val" class="num">₹0</span>
           </div>
         </div>
 
@@ -1092,7 +1132,12 @@
             <div id="ledger-smart-balance-box" class="fee-stat-box smart-status-box status-clear">
               <span id="ledger-smart-balance-label" class="stat-kicker">फीस स्थिति (Status)</span>
               <span id="ledger-smart-balance-value" class="stat-big-num num">✅ पूरी फीस जमा (All Clear)</span>
+              <span id="ledger-smart-balance-sub" class="stat-sub-note num hidden"></span>
             </div>
+          </div>
+          <div id="ledger-advance-extra" class="advance-credit-strip hidden">
+            <span>💚 एडवांस क्रेडिट (Advance Balance)</span>
+            <span id="ledger-advance-extra-val" class="num">₹0</span>
           </div>
         </div>
 
@@ -1275,6 +1320,9 @@
       var elHomeBalanceBox = document.getElementById("home-smart-balance-box");
       var elHomeBalanceLabel = document.getElementById("home-smart-balance-label");
       var elHomeBalanceValue = document.getElementById("home-smart-balance-value");
+      var elHomeBalanceSub = document.getElementById("home-smart-balance-sub");
+      var elHomeAdvanceExtra = document.getElementById("home-advance-extra");
+      var elHomeAdvanceExtraVal = document.getElementById("home-advance-extra-val");
       var elHomeBtnFeeCount = document.getElementById("home-btn-fee-count");
       var elHomeBtnExamCount = document.getElementById("home-btn-exam-count");
 
@@ -1283,6 +1331,9 @@
       var elLedgerBalanceBox = document.getElementById("ledger-smart-balance-box");
       var elLedgerBalanceLabel = document.getElementById("ledger-smart-balance-label");
       var elLedgerBalanceValue = document.getElementById("ledger-smart-balance-value");
+      var elLedgerBalanceSub = document.getElementById("ledger-smart-balance-sub");
+      var elLedgerAdvanceExtra = document.getElementById("ledger-advance-extra");
+      var elLedgerAdvanceExtraVal = document.getElementById("ledger-advance-extra-val");
       var elLedgerFeeCount = document.getElementById("ledger-fee-count");
       var elFeeHistoryList = document.getElementById("ui-fee-history-list");
 
@@ -1298,6 +1349,27 @@
       var elExamAvg = document.getElementById("ui-exam-avg");
       var elExamCount = document.getElementById("ui-exam-count");
       var elExamList = document.getElementById("ui-exam-list");
+
+      // Strip all phone/mobile fields from student objects immediately upon fetch
+      function sanitizeStudentRecord(raw) {
+        if (!raw || typeof raw !== "object") return {};
+        var clean = {};
+        Object.keys(raw).forEach(function (key) {
+          if (/phone|mobile|whatsapp|contact|tel|father_no|mother_no/i.test(key)) return;
+          clean[key] = raw[key];
+        });
+        return clean;
+      }
+
+      function firstNum(obj, keys) {
+        for (var i = 0; i < keys.length; i++) {
+          var v = obj[keys[i]];
+          if (v !== null && v !== undefined && v !== "" && isFinite(Number(v))) {
+            return Number(v);
+          }
+        }
+        return null;
+      }
 
       // Switch active subpage ("home" | "transactions" | "exams")
       function switchPage(targetPage) {
@@ -1315,13 +1387,24 @@
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
-      // Smart Due vs. Advance vs. All Clear calculation
-      function applySmartFeeStatus(totalFee, paidFee) {
-        var total = Number(totalFee) || 0;
-        var paid = Number(paidFee) || 0;
-        var balance = total - paid;
+      // Smart Due (बकाया / पुराना बाकी in Bold Red), Paid (Green), and Advance (एडवांस in Green)
+      function applySmartFeeStatus(student) {
+        var total = firstNum(student, ["total_fee", "total_fees", "course_fee", "fee_total", "monthly_fee"]) || 0;
+        var paid = firstNum(student, ["paid_fee", "paid_fees", "fees_paid", "paid_amount", "total_paid"]) || 0;
+        var oldDue = firstNum(student, ["old_due", "previous_due", "purana_baki", "opening_due", "arrears", "last_due"]) || 0;
+        var explicitDue = firstNum(student, ["due_fee", "due_amount", "pending_fee", "pending_due", "balance_due"]);
+        var explicitAdvance = firstNum(student, ["advance_balance", "advance_fee", "advance_paid", "advance_amount", "advance", "credit_balance"]);
 
-        var totalFormatted = formatINR(total);
+        var computedNet = (total + oldDue) - paid;
+        var dueAmount = explicitDue !== null ? Math.max(0, explicitDue) : Math.max(0, computedNet);
+        var advanceAmount = explicitAdvance !== null ? Math.max(0, explicitAdvance) : (computedNet < 0 ? Math.abs(computedNet) : 0);
+
+        // If total is 0 and oldDue > 0 and dueAmount is 0 while no explicitDue was set, reflect oldDue
+        if (explicitDue === null && total === 0 && oldDue > 0 && paid < oldDue) {
+          dueAmount = oldDue - paid;
+        }
+
+        var totalFormatted = formatINR(total + (total > 0 && oldDue > 0 && explicitDue === null ? 0 : 0));
         var paidFormatted = formatINR(paid);
 
         elHomeFeeTotal.textContent = totalFormatted;
@@ -1332,15 +1415,24 @@
         var boxClass = "fee-stat-box smart-status-box ";
         var labelText = "";
         var valueText = "";
+        var subText = "";
+        var showExtraAdvance = false;
 
-        if (balance > 0) {
+        if (dueAmount > 0) {
           boxClass += "status-due";
-          labelText = "बकाया फीस (Due Balance)";
-          valueText = "बकाया फीस (Due): " + formatINR(balance);
-        } else if (balance < 0) {
+          labelText = oldDue > 0 ? "बकाया फीस / पुराना बाकी (Pending Due)" : "बकाया फीस (Pending Due)";
+          valueText = "बकाया फीस (Due): " + formatINR(dueAmount);
+          if (oldDue > 0) {
+            subText = "पुराना बाकी (Previous Due): " + formatINR(oldDue);
+          }
+          if (advanceAmount > 0) {
+            showExtraAdvance = true;
+          }
+        } else if (advanceAmount > 0) {
           boxClass += "status-advance";
-          labelText = "एडवांस जमा (Advance Balance)";
-          valueText = "एडवांस जमा (Advance Paid): " + formatINR(Math.abs(balance));
+          labelText = "एडवांस क्रेडिट (Advance Credit)";
+          valueText = "एडवांस जमा (Advance): " + formatINR(advanceAmount);
+          subText = "अतिरिक्त जमा राशि अगले महीने में समायोजित होगी";
         } else {
           boxClass += "status-clear";
           labelText = "फीस स्थिति (Fee Status)";
@@ -1354,6 +1446,26 @@
         elLedgerBalanceBox.className = boxClass;
         elLedgerBalanceLabel.textContent = labelText;
         elLedgerBalanceValue.textContent = valueText;
+
+        if (subText) {
+          elHomeBalanceSub.textContent = subText;
+          elHomeBalanceSub.classList.remove("hidden");
+          elLedgerBalanceSub.textContent = subText;
+          elLedgerBalanceSub.classList.remove("hidden");
+        } else {
+          elHomeBalanceSub.classList.add("hidden");
+          elLedgerBalanceSub.classList.add("hidden");
+        }
+
+        if (showExtraAdvance) {
+          elHomeAdvanceExtraVal.textContent = formatINR(advanceAmount);
+          elHomeAdvanceExtra.classList.remove("hidden");
+          elLedgerAdvanceExtraVal.textContent = formatINR(advanceAmount);
+          elLedgerAdvanceExtra.classList.remove("hidden");
+        } else {
+          elHomeAdvanceExtra.classList.add("hidden");
+          elLedgerAdvanceExtra.classList.add("hidden");
+        }
       }
 
       // Render Coaching QR Code, Helpline, and Conditional Social Media Strip
@@ -1428,32 +1540,42 @@
         elProfileStrip.classList.remove("hidden");
         elDashboardWrapper.classList.remove("hidden");
 
-        var safeName = stripParentPhoneNumbers(student.name || fallbackName || "छात्र (Student)");
+        var safeName = stripParentPhoneNumbers(student.name || student.student_name || student.full_name || fallbackName || "छात्र (Student)");
         elStudentName.textContent = safeName;
-        elStudentClass.textContent = stripParentPhoneNumbers(student.class_name || "--");
-        elStudentBatch.textContent = stripParentPhoneNumbers(student.batch || "--");
-        elStudentRoll.textContent = stripParentPhoneNumbers(student.roll_no || "--");
+        elStudentClass.textContent = stripParentPhoneNumbers(student.class_name || student.class || student.standard || student.grade || "--");
+        elStudentBatch.textContent = stripParentPhoneNumbers(student.batch || student.batch_name || student.section || "--");
+        elStudentRoll.textContent = stripParentPhoneNumbers(student.roll_no || student.roll_number || student.roll || "--");
 
-        // Attendance pill
+        // Attendance pill (supports string, number, object, or present_days/total_days columns)
         var attText = "--";
-        if (student.attendance !== null && student.attendance !== undefined && student.attendance !== "") {
-          if (typeof student.attendance === "object") {
-            var present = student.attendance.present || 0;
-            var totalDays = student.attendance.total || 0;
-            var pct = student.attendance.percentage || (totalDays > 0 ? Math.round((present / totalDays) * 100) : 0);
-            attText = pct + "% (" + present + "/" + totalDays + ")";
+        var rawAtt = student.attendance !== undefined ? student.attendance :
+          (student.attendance_summary !== undefined ? student.attendance_summary :
+          (student.attendance_percent !== undefined ? student.attendance_percent : student.attendance_percentage));
+
+        if (rawAtt !== null && rawAtt !== undefined && rawAtt !== "") {
+          if (typeof rawAtt === "object") {
+            var present = rawAtt.present || rawAtt.present_days || 0;
+            var totalDays = rawAtt.total || rawAtt.total_days || 0;
+            var pct = rawAtt.percentage !== undefined ? rawAtt.percentage : (totalDays > 0 ? Math.round((present / totalDays) * 100) : 0);
+            attText = totalDays > 0 ? pct + "% (" + present + "/" + totalDays + ")" : pct + "%";
           } else {
-            attText = stripParentPhoneNumbers(student.attendance);
+            attText = stripParentPhoneNumbers(rawAtt);
             if (/^\d+(\.\d+)?$/.test(attText)) attText += "%";
           }
+        } else if (student.present_days !== undefined && student.total_days !== undefined) {
+          var pDays = Number(student.present_days) || 0;
+          var tDays = Number(student.total_days) || 0;
+          var pPct = tDays > 0 ? Math.round((pDays / tDays) * 100) : 0;
+          attText = tDays > 0 ? pPct + "% (" + pDays + "/" + tDays + ")" : "--";
         }
         elAttendancePill.textContent = "उपस्थिति: " + attText;
 
-        // Smart Due vs. Advance Fee Status Banner (on Home + Page 2)
-        applySmartFeeStatus(student.total_fee, student.paid_fee);
+        // Smart Due / Old Due (Red) vs. Paid (Green) vs. Advance Credit (Green)
+        applySmartFeeStatus(student);
 
         // Render Fee History (Page 2)
-        var feeHistory = parseJsonField(student.fee_history);
+        var rawFeeHistory = student.fee_history || student.fee_transactions || student.transactions || student.payments || student.payment_history;
+        var feeHistory = parseJsonField(rawFeeHistory);
         elHomeBtnFeeCount.textContent = String(feeHistory.length);
         elLedgerFeeCount.textContent = feeHistory.length + " प्रविष्टियाँ";
         elFeeHistoryList.innerHTML = "";
@@ -1473,11 +1595,11 @@
 
             var titleSpan = document.createElement("span");
             titleSpan.className = "row-title num";
-            titleSpan.textContent = formatDateStr(entry.date || entry.payment_date || entry.created_at);
+            titleSpan.textContent = formatDateStr(entry.date || entry.payment_date || entry.paid_on || entry.created_at);
 
             var metaSpan = document.createElement("span");
             metaSpan.className = "row-meta";
-            metaSpan.textContent = stripParentPhoneNumbers(entry.mode || entry.note || entry.remarks || "फीस जमा (Fee Received)");
+            metaSpan.textContent = stripParentPhoneNumbers(entry.mode || entry.payment_mode || entry.note || entry.remarks || entry.month || "फीस जमा (Fee Received)");
 
             leftDiv.appendChild(titleSpan);
             leftDiv.appendChild(metaSpan);
@@ -1487,7 +1609,7 @@
 
             var amountSpan = document.createElement("span");
             amountSpan.className = "fee-paid-amount num";
-            amountSpan.textContent = "+ " + formatINR(entry.amount || entry.paid || 0);
+            amountSpan.textContent = "+ " + formatINR(entry.amount || entry.paid || entry.paid_amount || 0);
 
             rightDiv.appendChild(amountSpan);
             li.appendChild(leftDiv);
@@ -1497,7 +1619,8 @@
         }
 
         // Render Exam Performance (Page 3)
-        var examScores = parseJsonField(student.exam_scores);
+        var rawExamScores = student.exam_scores || student.test_scores || student.exams || student.tests || student.exam_results || student.results;
+        var examScores = parseJsonField(rawExamScores);
         elHomeBtnExamCount.textContent = String(examScores.length);
         elExamCount.textContent = examScores.length + " टेस्ट";
         elExamList.innerHTML = "";
@@ -1597,7 +1720,7 @@
 
       function getUrlParams() {
         var params = new URLSearchParams(window.location.search);
-        var rawToken = (params.get("id") || params.get("ref") || "").trim();
+        var rawToken = (params.get("id") || params.get("token") || params.get("ref") || "").trim();
         var rawName = params.get("name") ? stripParentPhoneNumbers(params.get("name").trim()) : "";
         var rawCoaching = params.get("coaching") ? stripParentPhoneNumbers(params.get("coaching").trim()) : "";
         return {
@@ -1625,35 +1748,50 @@
         elProfileStrip.classList.add("hidden");
         elInvalidCard.classList.remove("hidden");
         elSecurityBadge.classList.add("locked");
-        elSecurityText.textContent = "🔒 Invalid Token";
+        elSecurityText.textContent = "🔒 Invalid Link";
       }
 
       async function fetchCoachingAccount(coachingId) {
         if (!coachingId) return null;
+        var encoded = encodeURIComponent(coachingId);
+        var headers = {
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+          "Accept": "application/json"
+        };
+        var endpoints = [
+          SUPABASE_REST_URL + "/coaching_accounts?select=*&id=eq." + encoded + "&limit=1",
+          SUPABASE_REST_URL + "/coaching_accounts?select=*&user_id=eq." + encoded + "&limit=1"
+        ];
+        for (var i = 0; i < endpoints.length; i++) {
+          try {
+            var res = await fetch(endpoints[i], { method: "GET", headers: headers });
+            if (!res.ok) continue;
+            var rows = await res.json();
+            if (Array.isArray(rows) && rows.length > 0) return rows[0];
+          } catch (err) {
+            // Try next fallback
+          }
+        }
+        return null;
+      }
+
+      async function queryStudentSingle(filterQuery, headers) {
         try {
-          var cols = "coaching_name,name,qr_url,upi_id,phone,telegram_url,whatsapp_channel_url,youtube_url,facebook_url,instagram_url";
-          var endpoint = SUPABASE_REST_URL +
-            "/coaching_accounts?select=" + cols +
-            "&id=eq." + encodeURIComponent(coachingId) + "&limit=1";
-          var res = await fetch(endpoint, {
-            method: "GET",
-            headers: {
-              "apikey": SUPABASE_ANON_KEY,
-              "Authorization": "Bearer " + SUPABASE_ANON_KEY,
-              "Accept": "application/json"
-            }
-          });
+          var url = SUPABASE_REST_URL + "/students?select=*&" + filterQuery + "&limit=1";
+          var res = await fetch(url, { method: "GET", headers: headers });
           if (!res.ok) return null;
           var rows = await res.json();
-          return Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
+          if (Array.isArray(rows) && rows.length > 0) {
+            return sanitizeStudentRecord(rows[0]);
+          }
         } catch (err) {
           return null;
         }
+        return null;
       }
 
       async function fetchStudentByToken(token) {
-        // Query ONLY safe public student fields from live Supabase (never fetch parent/student mobile phone columns)
-        var safeColumns = "id,coaching_id,name,class_name,batch,roll_no,total_fee,paid_fee,fee_history,exam_scores,attendance";
         var encoded = encodeURIComponent(token);
         var headers = {
           "apikey": SUPABASE_ANON_KEY,
@@ -1661,34 +1799,17 @@
           "Accept": "application/json"
         };
 
-        // Check both `id` and `secret_token` in one query, with safe fallbacks if column types differ
-        var filterQueries = [
-          "or=(id.eq." + encoded + ",secret_token.eq." + encoded + ")",
-          "secret_token=eq." + encoded,
-          "id=eq." + encoded,
-          "masked_token=eq." + encoded
-        ];
+        // Fast 1-roundtrip lookup matching both `id` and `secret_token`
+        var combined = await queryStudentSingle("or=(id.eq." + encoded + ",secret_token.eq." + encoded + ")", headers);
+        if (combined) return combined;
 
-        for (var i = 0; i < filterQueries.length; i++) {
-          try {
-            var queryUrl = SUPABASE_REST_URL +
-              "/students?select=" + safeColumns +
-              "&" + filterQueries[i] +
-              "&limit=1";
-            var response = await fetch(queryUrl, {
-              method: "GET",
-              headers: headers
-            });
-            if (!response.ok) continue;
-            var data = await response.json();
-            if (Array.isArray(data) && data.length > 0) {
-              return data[0];
-            }
-          } catch (err) {
-            // Try next fallback filter
-          }
-        }
-        return null;
+        // Parallel fallback in case `id` is integer/UUID while `secret_token` is text (or `masked_token` is used)
+        var results = await Promise.all([
+          queryStudentSingle("secret_token=eq." + encoded, headers),
+          queryStudentSingle("id=eq." + encoded, headers),
+          queryStudentSingle("masked_token=eq." + encoded, headers)
+        ]);
+        return results[0] || results[1] || results[2] || null;
       }
 
       async function initPortal() {
@@ -1700,14 +1821,14 @@
         elStudentName.textContent = state.name || "छात्र (Student)";
         elSyncStudentName.textContent = "छात्र: " + (state.name || "छात्र (Student)");
 
-        // Strict 32-Digit Numeric Token Security Validation (/^\d{32}$/)
-        if (!/^\d{32}$/.test(state.token)) {
+        // Validate short ?id= / ?token= or 32-digit numeric token (reject empty or unsafe chars)
+        if (!state.token || !/^[a-zA-Z0-9_-]{1,128}$/.test(state.token)) {
           showInvalidTokenLock();
           return;
         }
 
         elSecurityBadge.classList.remove("locked");
-        elSecurityText.textContent = "🔒 32-Bit Verified";
+        elSecurityText.textContent = /^\d{32}$/.test(state.token) ? "🔒 32-Bit Verified" : "🔒 Verified Link";
 
         elLoadingBar.classList.remove("hidden");
         try {
@@ -1717,8 +1838,10 @@
             return;
           }
 
-          var coachingAccount = await fetchCoachingAccount(studentRecord.coaching_id);
-          renderStudentReport(studentRecord, coachingAccount, state.name, state.coaching);
+          var coachingId = studentRecord.coaching_id || studentRecord.institute_id || studentRecord.account_id || studentRecord.owner_id || "";
+          var coachingAccount = await fetchCoachingAccount(coachingId);
+          var fallbackCoaching = state.coaching || studentRecord.coaching_name || studentRecord.institute_name || "";
+          renderStudentReport(studentRecord, coachingAccount, state.name, fallbackCoaching);
         } catch (networkErr) {
           showSyncingFallback(state.name);
         }
