@@ -4,12 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <meta name="theme-color" content="#0F172A" />
-  <title>Coaching Pro AI — Parent Report Portal</title>
-  <meta name="description" content="Ultra-lightweight bilingual (Hindi + English) Parent Student Report Portal for Coaching Pro AI with 32-digit token security, fee summary, and exam performance tracking." />
-  <meta property="og:title" content="Coaching Pro AI — Parent Report Portal" />
-  <meta property="og:description" content="Ultra-lightweight bilingual (Hindi + English) Parent Student Report Portal for Coaching Pro AI with 32-digit token security, fee summary, and exam performance tracking." />
+  <title>Coaching Pro AI - अभिभावक छात्र रिपोर्ट कार्ड</title>
+  <meta name="description" content="Coaching Pro AI - अभिभावक छात्र रिपोर्ट कार्ड: सुरक्षित 32-अंकीय लिंक द्वारा फीस विवरण, भुगतान इतिहास और परीक्षा परिणाम देखें।" />
+  <meta property="og:site_name" content="Coaching Pro AI" />
+  <meta property="og:title" content="Coaching Pro AI - अभिभावक छात्र रिपोर्ट कार्ड" />
+  <meta property="og:description" content="फीस विवरण, भुगतान रसीद और बच्चे के परीक्षा परिणाम देखने के लिए सुरक्षित अभिभावक पोर्टल (Verified Parent Student Report Card)।" />
   <meta property="og:type" content="website" />
-  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:locale" content="hi_IN" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Coaching Pro AI - अभिभावक छात्र रिपोर्ट कार्ड" />
+  <meta name="twitter:description" content="फीस विवरण, भुगतान रसीद और बच्चे के परीक्षा परिणाम देखने के लिए सुरक्षित अभिभावक पोर्टल।" />
   <style>
     :root {
       --navy-950: #0F172A;
@@ -1647,6 +1651,46 @@
         }
       }
 
+      async function fetchStudentByToken(token) {
+        // Query ONLY safe public student fields from live Supabase (never fetch parent/student mobile phone columns)
+        var safeColumns = "id,coaching_id,name,class_name,batch,roll_no,total_fee,paid_fee,fee_history,exam_scores,attendance";
+        var encoded = encodeURIComponent(token);
+        var headers = {
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+          "Accept": "application/json"
+        };
+
+        // Check both `id` and `secret_token` in one query, with safe fallbacks if column types differ
+        var filterQueries = [
+          "or=(id.eq." + encoded + ",secret_token.eq." + encoded + ")",
+          "secret_token=eq." + encoded,
+          "id=eq." + encoded,
+          "masked_token=eq." + encoded
+        ];
+
+        for (var i = 0; i < filterQueries.length; i++) {
+          try {
+            var queryUrl = SUPABASE_REST_URL +
+              "/students?select=" + safeColumns +
+              "&" + filterQueries[i] +
+              "&limit=1";
+            var response = await fetch(queryUrl, {
+              method: "GET",
+              headers: headers
+            });
+            if (!response.ok) continue;
+            var data = await response.json();
+            if (Array.isArray(data) && data.length > 0) {
+              return data[0];
+            }
+          } catch (err) {
+            // Try next fallback filter
+          }
+        }
+        return null;
+      }
+
       async function initPortal() {
         var state = getUrlParams();
         switchPage("home");
@@ -1665,36 +1709,14 @@
         elSecurityBadge.classList.remove("locked");
         elSecurityText.textContent = "🔒 32-Bit Verified";
 
-        // Query ONLY safe public student fields from live Supabase (never fetch parent/student mobile phone columns)
         elLoadingBar.classList.remove("hidden");
-        var safeColumns = "id,coaching_id,masked_token,name,class_name,batch,roll_no,total_fee,paid_fee,fee_history,exam_scores,attendance";
-        var queryUrl = SUPABASE_REST_URL +
-          "/students?select=" + safeColumns +
-          "&masked_token=eq." + encodeURIComponent(state.token) +
-          "&limit=1";
-
         try {
-          var response = await fetch(queryUrl, {
-            method: "GET",
-            headers: {
-              "apikey": SUPABASE_ANON_KEY,
-              "Authorization": "Bearer " + SUPABASE_ANON_KEY,
-              "Accept": "application/json"
-            }
-          });
-
-          if (!response.ok) {
+          var studentRecord = await fetchStudentByToken(state.token);
+          if (!studentRecord) {
             showSyncingFallback(state.name);
             return;
           }
 
-          var data = await response.json();
-          if (!Array.isArray(data) || data.length === 0) {
-            showSyncingFallback(state.name);
-            return;
-          }
-
-          var studentRecord = data[0];
           var coachingAccount = await fetchCoachingAccount(studentRecord.coaching_id);
           renderStudentReport(studentRecord, coachingAccount, state.name, state.coaching);
         } catch (networkErr) {
