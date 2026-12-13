@@ -564,7 +564,8 @@
     .row-title { font-size: 0.94rem; font-weight: 700; color: var(--navy-950); }
     .row-meta { font-size: 0.77rem; color: var(--text-soft); }
     .row-right { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
-    .fee-paid-amount { font-size: 0.98rem; font-weight: 800; color: var(--green-700); }
+    .fee-paid-amount { font-size: 0.98rem; font-weight: 800; color: #059669; }
+    .fee-due-amount { font-size: 0.98rem; font-weight: 800; color: #DC2626; }
     .exam-score-val { font-size: 0.96rem; font-weight: 800; color: var(--navy-950); }
     .exam-badge-line { font-size: 0.75rem; font-weight: 700; }
     .tone-topper { color: var(--green-700); }
@@ -594,6 +595,35 @@
       margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--border-hairline);
       display: flex; flex-direction: column; align-items: center; gap: 8px;
       text-align: center; font-size: 0.75rem; color: var(--text-soft);
+    }
+    .live-refresh-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      color: var(--royal-800);
+      border: 1px solid #CBD5E1;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+    .live-refresh-btn:active { transform: scale(0.97); }
+    .live-refresh-btn:disabled { opacity: 0.65; cursor: wait; }
+    .permanent-link-note {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--royal-800);
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      padding: 7px 12px;
+      border-radius: 10px;
+      max-width: 640px;
+      line-height: 1.45;
     }
 
     @media print {
@@ -845,6 +875,12 @@
 
     <!-- FOOTER & PRIVACY GUARANTEE -->
     <footer class="portal-footer">
+      <button type="button" id="btn-live-refresh" class="live-refresh-btn no-print">
+        🔄 लाइव डेटा रिफ्रेश करें
+      </button>
+      <p class="permanent-link-note">
+        यह आपका स्थायी लाइव पोर्टल लिंक है—सभी नई फीस रसीदें और परीक्षा परिणाम इसी लिंक पर अपने आप अपडेट होते हैं।
+      </p>
       <p style="font-weight:700;color:var(--text-muted);">
         🔒 गोपनीयता सुरक्षा: इस पोर्टल पर अभिभावक या छात्र का पूरा 10-अंकीय मोबाइल नंबर कभी प्रदर्शित या संग्रहीत नहीं किया जाता (केवल अंतिम 4 अंक सुरक्षित रूप से मास्क किए जाते हैं)।
       </p>
@@ -1123,7 +1159,7 @@
         } catch (e) { /* ignore quota errors */ }
       }
 
-      // Fetch with strict 5-second AbortController timeout
+      // Fetch with strict 5-second AbortController timeout & cache: "no-store" (always live uncached data)
       async function fetchWithTimeout(url, headers) {
         var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
         var timer = controller ? setTimeout(function () { controller.abort(); }, FETCH_TIMEOUT_MS) : null;
@@ -1131,6 +1167,7 @@
           var res = await fetch(url, {
             method: "GET",
             headers: headers,
+            cache: "no-store",
             signal: controller ? controller.signal : undefined
           });
           if (timer) clearTimeout(timer);
@@ -1433,14 +1470,28 @@
             titleSpan.className = "row-title num";
             titleSpan.textContent = formatDateStr(entry.date || entry.payment_date || entry.paid_on || entry.created_at);
 
-            var metaParts = [];
+            var rawType = String(entry.type || entry.entry_type || entry.transaction_type || entry.kind || entry.status || "").trim().toUpperCase();
             var modeText = entry.mode || entry.payment_mode || entry.method || "";
-            var noteText = entry.note || entry.remarks || entry.month || entry.description || "";
+            var noteText = entry.note || entry.remarks || entry.month || entry.description || entry.title || "";
+            var combinedText = [modeText, noteText, entry.label || ""].join(" ");
+            var isDueEntry = (
+              rawType === "INITIAL" ||
+              rawType === "DUE" ||
+              rawType === "PREVIOUS_DUE" ||
+              rawType === "PENDING" ||
+              /बकाया|बाकी|\bdue\b/i.test(combinedText)
+            );
+
+            var metaParts = [];
             if (modeText) metaParts.push(modeText);
             if (noteText && noteText !== modeText) metaParts.push(noteText);
             var metaSpan = document.createElement("span");
             metaSpan.className = "row-meta";
-            metaSpan.textContent = stripParentPhoneNumbers(metaParts.length > 0 ? metaParts.join(" · ") : "फीस जमा (Fee Received)");
+            metaSpan.textContent = stripParentPhoneNumbers(
+              metaParts.length > 0
+                ? metaParts.join(" · ")
+                : (isDueEntry ? "पुराना बकाया (Previous Due)" : "फीस जमा (Fee Received)")
+            );
 
             leftDiv.appendChild(titleSpan);
             leftDiv.appendChild(metaSpan);
@@ -1448,9 +1499,15 @@
             var rightDiv = document.createElement("div");
             rightDiv.className = "row-right";
 
+            var rawAmount = entry.amount !== undefined ? entry.amount : (entry.paid !== undefined ? entry.paid : (entry.paid_amount || 0));
             var amountSpan = document.createElement("span");
-            amountSpan.className = "fee-paid-amount num";
-            amountSpan.textContent = "+ " + formatINR(entry.amount !== undefined ? entry.amount : (entry.paid !== undefined ? entry.paid : (entry.paid_amount || 0)));
+            if (isDueEntry) {
+              amountSpan.className = "fee-due-amount num";
+              amountSpan.textContent = formatINR(rawAmount);
+            } else {
+              amountSpan.className = "fee-paid-amount num";
+              amountSpan.textContent = "+ " + formatINR(rawAmount);
+            }
 
             rightDiv.appendChild(amountSpan);
             li.appendChild(leftDiv);
@@ -1624,20 +1681,35 @@
         return { ok: false, code: "HTTP_ERROR", status: res.status, detail: errText };
       }
 
-      async function initPortal() {
-        var state = getUrlParams();
-        switchPage("home");
+      var isFetchingLive = false;
+      var elBtnLiveRefresh = document.getElementById("btn-live-refresh");
 
-        // Instant <50ms skeleton paint from URL params
-        elCoachingLogoWrap.classList.add("hidden");
-        elCoachingName.textContent = state.coaching || "Coaching Pro AI";
-        elStudentName.textContent = state.name || "छात्र (Student)";
-        elStudentClass.textContent = state.className || "--";
-        elStudentBatch.textContent = state.batch || "--";
-        elStudentRoll.textContent = state.roll || "--";
-        elStudentMobile.textContent = "";
-        elStudentMobileWrap.classList.add("hidden");
-        elProfileStrip.classList.remove("has-mobile");
+      function setRefreshButtonState(loading) {
+        if (!elBtnLiveRefresh) return;
+        elBtnLiveRefresh.disabled = Boolean(loading);
+        elBtnLiveRefresh.textContent = loading ? "🔄 ताज़ा डेटा लोड हो रहा है..." : "🔄 लाइव डेटा रिफ्रेश करें";
+      }
+
+      async function initPortal(options) {
+        var opts = options || {};
+        var keepPage = Boolean(opts.keepPage);
+        if (isFetchingLive) return;
+
+        var state = getUrlParams();
+        if (!keepPage) {
+          switchPage("home");
+
+          // Instant <50ms skeleton paint from URL params
+          elCoachingLogoWrap.classList.add("hidden");
+          elCoachingName.textContent = state.coaching || "Coaching Pro AI";
+          elStudentName.textContent = state.name || "छात्र (Student)";
+          elStudentClass.textContent = state.className || "--";
+          elStudentBatch.textContent = state.batch || "--";
+          elStudentRoll.textContent = state.roll || "--";
+          elStudentMobile.textContent = "";
+          elStudentMobileWrap.classList.add("hidden");
+          elProfileStrip.classList.remove("has-mobile");
+        }
 
         // 1. Validate ?id= presence
         if (!state.id) {
@@ -1651,17 +1723,21 @@
           return;
         }
 
-        // 2. Instant localStorage cache-first render (<0.05s) while fetching fresh live data in background
+        // 2. Instant localStorage cache-first render (<0.05s) while fetching fresh live uncached data in background
         var cached = readCache(state.id);
         var hasCachedData = Boolean(cached && cached.student);
-        if (hasCachedData) {
-          renderStudentReport(cached.student, cached.coaching || null, state, true);
-          showSyncStrip("कैश से तुरंत लोड किया गया · ताज़ा डेटा जाँच रहे हैं...", false);
+        if (!keepPage) {
+          if (hasCachedData) {
+            renderStudentReport(cached.student, cached.coaching || null, state, true);
+            showSyncStrip("ताज़ा लाइव डेटा अपडेट हो रहा है...", false);
+          } else {
+            elDiagCard.classList.add("hidden");
+            elProfileStrip.classList.remove("hidden");
+            elDashboardWrapper.classList.remove("hidden");
+            showSyncStrip("Supabase से ताज़ा छात्र रिपोर्ट लोड हो रही है...", false);
+          }
         } else {
-          elDiagCard.classList.add("hidden");
-          elProfileStrip.classList.remove("hidden");
-          elDashboardWrapper.classList.remove("hidden");
-          showSyncStrip("Supabase से ताज़ा छात्र रिपोर्ट लोड हो रही है...", false);
+          showSyncStrip("लाइव डेटा रिफ्रेश हो रहा है...", false);
         }
 
         // 3. Offline check before network call
@@ -1681,6 +1757,8 @@
           "Accept": "application/json"
         };
 
+        isFetchingLive = true;
+        setRefreshButtonState(true);
         try {
           var result = await fetchStudentDirect(state.id, headers);
 
@@ -1744,6 +1822,9 @@
               hasCachedData
             );
           }
+        } finally {
+          isFetchingLive = false;
+          setRefreshButtonState(false);
         }
       }
 
@@ -1752,10 +1833,19 @@
       document.getElementById("btn-back-from-fee").addEventListener("click", function () { switchPage("home"); });
       document.getElementById("btn-back-from-exams").addEventListener("click", function () { switchPage("home"); });
       document.getElementById("btn-print-fee").addEventListener("click", function () { window.print(); });
-      document.getElementById("btn-diag-retry").addEventListener("click", function () { initPortal(); });
-      document.getElementById("btn-strip-retry").addEventListener("click", function () { initPortal(); });
+      document.getElementById("btn-diag-retry").addEventListener("click", function () { initPortal({ keepPage: true }); });
+      document.getElementById("btn-strip-retry").addEventListener("click", function () { initPortal({ keepPage: true }); });
+      if (elBtnLiveRefresh) {
+        elBtnLiveRefresh.addEventListener("click", function () { initPortal({ keepPage: true }); });
+      }
 
-      window.addEventListener("popstate", initPortal);
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") {
+          initPortal({ keepPage: true });
+        }
+      });
+
+      window.addEventListener("popstate", function () { initPortal(); });
       initPortal();
     })();
   </script>
