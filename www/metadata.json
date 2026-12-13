@@ -1,0 +1,6 @@
+{
+  "name": "Coaching Pro AI — Parent Report Portal",
+  "description": "Ultra-lightweight bilingual (Hindi + English) Parent Student Report Portal for Coaching Pro AI with 32-digit token security, fee summary, and exam performance tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

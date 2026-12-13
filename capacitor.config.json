@@ -1,0 +1,9 @@
+{
+  "appId": "com.akshay.app.perentslink01",
+  "appName": "Perents link 0.1",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true
+  }
+}
