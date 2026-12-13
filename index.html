@@ -99,6 +99,35 @@
       gap: 12px;
       flex-wrap: wrap;
     }
+    .brand-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .coaching-logo-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 2px solid var(--gold-400);
+      background: #FFFFFF;
+      padding: 2px;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+    }
+    .coaching-logo-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+    }
+    .brand-title-wrap { min-width: 0; }
     .brand-kicker {
       font-size: 0.72rem;
       font-weight: 700;
@@ -146,6 +175,7 @@
       grid-template-columns: repeat(3, 1fr);
       gap: 12px;
     }
+    .profile-strip.has-mobile { grid-template-columns: repeat(2, 1fr); }
     .profile-item { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .profile-item.primary-name {
       grid-column: 1 / -1;
@@ -154,6 +184,7 @@
     }
     @media (min-width: 640px) {
       .profile-strip { grid-template-columns: 2fr 1fr 1fr 1fr; align-items: center; }
+      .profile-strip.has-mobile { grid-template-columns: 1.8fr 1fr 1fr 1fr 1.15fr; }
       .profile-item.primary-name {
         grid-column: auto;
         padding-bottom: 0;
@@ -577,10 +608,15 @@
     <!-- TOP ROYAL BLUE & GOLD COACHING HEADER (Instant 0.05s Paint) -->
     <header class="portal-header">
       <div class="header-top-row">
-        <div>
-          <div class="brand-kicker">COACHING PRO AI · PARENT REPORT PORTAL</div>
-          <h1 id="ui-coaching-name" class="coaching-title">Coaching Pro AI</h1>
-          <p class="portal-subtitle">अभिभावक छात्र रिपोर्ट कार्ड (Parent Report Portal)</p>
+        <div class="brand-header-left">
+          <div id="ui-coaching-logo-wrap" class="coaching-logo-badge hidden">
+            <img id="ui-coaching-logo" alt="Coaching Logo" referrerpolicy="no-referrer" decoding="async" />
+          </div>
+          <div class="brand-title-wrap">
+            <div class="brand-kicker">COACHING PRO AI · PARENT REPORT PORTAL</div>
+            <h1 id="ui-coaching-name" class="coaching-title">Coaching Pro AI</h1>
+            <p class="portal-subtitle">अभिभावक छात्र रिपोर्ट कार्ड (Parent Report Portal)</p>
+          </div>
         </div>
         <div id="ui-security-badge" class="security-badge">
           <span id="ui-security-text">🔒 Verified Link</span>
@@ -588,7 +624,7 @@
       </div>
     </header>
 
-    <!-- STUDENT PROFILE STRIP (Zero Attendance Badge; Name, Class, Batch, Roll No) -->
+    <!-- STUDENT PROFILE STRIP (Zero Attendance Badge; Name, Class, Batch, Roll No, Masked Mobile) -->
     <section id="ui-profile-strip" class="profile-strip" aria-label="Student Profile">
       <div class="profile-item primary-name">
         <span class="meta-label">छात्र का नाम (Student Name)</span>
@@ -605,6 +641,10 @@
       <div class="profile-item">
         <span class="meta-label">रोल नंबर (Roll No)</span>
         <span id="ui-student-roll" class="meta-value num">--</span>
+      </div>
+      <div id="ui-student-mobile-wrap" class="profile-item hidden">
+        <span class="meta-label">मोबाइल (Mobile)</span>
+        <span id="ui-student-mobile" class="meta-value num"></span>
       </div>
     </section>
 
@@ -806,7 +846,7 @@
     <!-- FOOTER & PRIVACY GUARANTEE -->
     <footer class="portal-footer">
       <p style="font-weight:700;color:var(--text-muted);">
-        🔒 गोपनीयता सुरक्षा: इस पोर्टल पर अभिभावक या छात्र का 10-अंकीय मोबाइल नंबर कभी संग्रहीत या प्रदर्शित नहीं किया जाता है।
+        🔒 गोपनीयता सुरक्षा: इस पोर्टल पर अभिभावक या छात्र का पूरा 10-अंकीय मोबाइल नंबर कभी प्रदर्शित या संग्रहीत नहीं किया जाता (केवल अंतिम 4 अंक सुरक्षित रूप से मास्क किए जाते हैं)।
       </p>
       <p>Powered by Coaching Pro AI · Instant Parent Portal</p>
     </footer>
@@ -834,6 +874,8 @@
       };
 
       // DOM References
+      var elCoachingLogoWrap = document.getElementById("ui-coaching-logo-wrap");
+      var elCoachingLogo = document.getElementById("ui-coaching-logo");
       var elCoachingName = document.getElementById("ui-coaching-name");
       var elSecurityBadge = document.getElementById("ui-security-badge");
       var elSecurityText = document.getElementById("ui-security-text");
@@ -842,6 +884,8 @@
       var elStudentClass = document.getElementById("ui-student-class");
       var elStudentBatch = document.getElementById("ui-student-batch");
       var elStudentRoll = document.getElementById("ui-student-roll");
+      var elStudentMobileWrap = document.getElementById("ui-student-mobile-wrap");
+      var elStudentMobile = document.getElementById("ui-student-mobile");
 
       var elSyncStrip = document.getElementById("ui-sync-strip");
       var elSyncDot = document.getElementById("ui-sync-dot");
@@ -894,7 +938,16 @@
       // Utilities
       function stripParentPhoneNumbers(input) {
         if (input === null || input === undefined) return "";
-        return String(input).replace(/(?:\+91[\-\s]?)?[6-9]\d{9}/g, "[सुरक्षित]");
+        return String(input).replace(/(?:\+91[\-\s]?)?[6-9]\d{5}(\d{4})\b/g, function (_m, last4) {
+          return "••••••" + last4;
+        });
+      }
+
+      function extractPhoneLast4(rawVal) {
+        if (rawVal === null || rawVal === undefined) return "";
+        var digits = String(rawVal).replace(/\D/g, "");
+        if (digits.length < 4) return "";
+        return digits.slice(-4);
       }
 
       function formatINR(value) {
@@ -976,10 +1029,39 @@
         if (!raw || typeof raw !== "object") return {};
         var clean = {};
         var personalPhonePattern = /^(parent_?phone|parent_?mobile|student_?phone|student_?mobile|father_?phone|mother_?phone|father_?mobile|mother_?mobile|father_?no|mother_?no|guardian_?phone|guardian_?mobile|phone|mobile|mobile_?no|mobile_?number|phone_?no|phone_?number|contact_?no|contact_?number|whatsapp_?no|whatsapp_?number|parent_?whatsapp)$/i;
+        var nestedContainers = { metadata: 1, meta: 1, details: 1, profile: 1, extra: 1, data: 1, info: 1 };
+        var last4 = extractPhoneLast4(
+          getFieldDeep(raw, ["phone_last4", "mobile_last4", "student_phone_last4", "parent_phone_last4"])
+        );
         Object.keys(raw).forEach(function (key) {
-          if (personalPhonePattern.test(key)) return;
+          if (personalPhonePattern.test(key)) {
+            if (!last4) {
+              var extracted = extractPhoneLast4(raw[key]);
+              if (extracted) last4 = extracted;
+            }
+            return;
+          }
+          if (nestedContainers[key]) {
+            var subObj = parseJsonObject(raw[key]);
+            if (subObj) {
+              var cleanSub = {};
+              Object.keys(subObj).forEach(function (subKey) {
+                if (personalPhonePattern.test(subKey)) {
+                  if (!last4) {
+                    var subExtracted = extractPhoneLast4(subObj[subKey]);
+                    if (subExtracted) last4 = subExtracted;
+                  }
+                  return;
+                }
+                cleanSub[subKey] = subObj[subKey];
+              });
+              clean[key] = cleanSub;
+              return;
+            }
+          }
           clean[key] = raw[key];
         });
+        if (last4) clean.phone_last4 = last4;
         return clean;
       }
 
@@ -1012,14 +1094,14 @@
         return { display: cleaned, telHref: "tel:+" + digits };
       }
 
-      function normalizeQrSrc(rawQr) {
-        var qr = String(rawQr || "").trim();
-        if (!qr) return "";
-        if (/^data:image\/[a-zA-Z0-9.+-]+;base64,/i.test(qr)) return qr;
-        if (/^https?:\/\//i.test(qr)) return qr;
+      function normalizeImageSrc(rawImg) {
+        var img = String(rawImg || "").trim();
+        if (!img) return "";
+        if (/^data:image\/[a-zA-Z0-9.+-]+;base64,/i.test(img)) return img;
+        if (/^https?:\/\//i.test(img)) return img;
         // Raw base64 payload without data URI prefix
-        if (/^[A-Za-z0-9+/=\r\n]{100,}$/.test(qr)) {
-          return "data:image/png;base64," + qr.replace(/\s+/g, "");
+        if (/^[A-Za-z0-9+/=\r\n]{100,}$/.test(img)) {
+          return "data:image/png;base64," + img.replace(/\s+/g, "");
         }
         return "";
       }
@@ -1186,10 +1268,26 @@
           fallbackCoachingTitle || "Coaching Pro AI";
         elCoachingName.textContent = stripParentPhoneNumbers(displayTitle);
 
+        // 0. Uploaded coaching_logo (Base64 data URL or HTTP image URL) as crisp circular badge next to coaching_name
+        var rawLogo = getFieldDeep(acc, ["coaching_logo", "logo_url", "logo", "coaching_logo_url", "institute_logo"]) ||
+          getFieldDeep(stu, ["coaching_logo", "logo_url", "logo", "coaching_logo_url", "institute_logo"]);
+        var logoSrc = normalizeImageSrc(rawLogo);
+        if (logoSrc) {
+          elCoachingLogo.onerror = function () {
+            elCoachingLogoWrap.classList.add("hidden");
+          };
+          elCoachingLogo.src = logoSrc;
+          elCoachingLogo.alt = stripParentPhoneNumbers(displayTitle) + " Logo";
+          elCoachingLogoWrap.classList.remove("hidden");
+        } else {
+          elCoachingLogo.removeAttribute("src");
+          elCoachingLogoWrap.classList.add("hidden");
+        }
+
         // 1. Uploaded payment_qr (Base64 data URL or HTTP image URL)
         var rawQr = getFieldDeep(acc, ["payment_qr", "qr_url", "upi_qr", "upi_qr_url", "payment_qr_url"]) ||
           getFieldDeep(stu, ["payment_qr", "qr_url", "upi_qr", "upi_qr_url"]);
-        var qrSrc = normalizeQrSrc(rawQr);
+        var qrSrc = normalizeImageSrc(rawQr);
         var upiId = getFieldDeep(acc, ["upi_id", "upi"]) || getFieldDeep(stu, ["upi_id", "upi"]);
 
         if (upiId) {
@@ -1286,6 +1384,20 @@
         elStudentRoll.textContent = stripParentPhoneNumbers(
           getFieldDeep(student, ["roll_no", "rollNo", "roll_number", "rollNumber", "roll", "sr_no", "serial_no", "admission_no"]) || urlState.roll || "--"
         );
+
+        // Masked Student Mobile (strictly ••••••${phone_last4} only)
+        var phoneLast4 = extractPhoneLast4(
+          getFieldDeep(student, ["phone_last4", "mobile_last4", "student_phone_last4", "parent_phone_last4"])
+        );
+        if (phoneLast4) {
+          elStudentMobile.textContent = "••••••" + phoneLast4;
+          elStudentMobileWrap.classList.remove("hidden");
+          elProfileStrip.classList.add("has-mobile");
+        } else {
+          elStudentMobile.textContent = "";
+          elStudentMobileWrap.classList.add("hidden");
+          elProfileStrip.classList.remove("has-mobile");
+        }
 
         // Smart Fee Summary
         applySmartFeeStatus(student);
@@ -1517,11 +1629,15 @@
         switchPage("home");
 
         // Instant <50ms skeleton paint from URL params
+        elCoachingLogoWrap.classList.add("hidden");
         elCoachingName.textContent = state.coaching || "Coaching Pro AI";
         elStudentName.textContent = state.name || "छात्र (Student)";
         elStudentClass.textContent = state.className || "--";
         elStudentBatch.textContent = state.batch || "--";
         elStudentRoll.textContent = state.roll || "--";
+        elStudentMobile.textContent = "";
+        elStudentMobileWrap.classList.add("hidden");
+        elProfileStrip.classList.remove("has-mobile");
 
         // 1. Validate ?id= presence
         if (!state.id) {
