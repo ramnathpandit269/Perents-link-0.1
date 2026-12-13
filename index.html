@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <meta name="theme-color" content="#0F172A" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="अभिभावक छात्र रिपोर्ट पोर्टल" />
+  <link id="cpai-favicon-svg" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230F172A'/%3E%3Cstop offset='55%25' stop-color='%231E3A8A'/%3E%3Cstop offset='100%25' stop-color='%231D4ED8'/%3E%3C/linearGradient%3E%3ClinearGradient id='gold' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23FDE68A'/%3E%3Cstop offset='50%25' stop-color='%23F59E0B'/%3E%3Cstop offset='100%25' stop-color='%23D97706'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23bg)'/%3E%3Crect x='22' y='22' width='468' height='468' rx='94' fill='none' stroke='url(%23gold)' stroke-width='12' stroke-opacity='0.88'/%3E%3Cpolygon points='256,104 420,174 256,244 92,174' fill='url(%23gold)'/%3E%3Cpath d='M156,204 v64 c0,26 45,46 100,46 s100,-20 100,-46 v-64 l-100,42 z' fill='%23FEF3C7' fill-opacity='0.95'/%3E%3Cpath d='M396,184 v78' stroke='%23FBBF24' stroke-width='12' stroke-linecap='round'/%3E%3Ccircle cx='396' cy='272' r='14' fill='%23F59E0B'/%3E%3Cpath d='M124,322 c44,-18 92,-14 132,12 c40,-26 88,-30 132,-12 v84 c-44,-18 -92,-14 -132,12 c-40,-26 -88,-30 -132,-12 z' fill='%23FFFFFF' fill-opacity='0.96' stroke='%23F59E0B' stroke-width='8' stroke-linejoin='round'/%3E%3Cline x1='256' y1='334' x2='256' y2='414' stroke='%231E3A8A' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link id="cpai-favicon-png" rel="icon" type="image/png" sizes="192x192" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231E3A8A'/%3E%3C/svg%3E" />
+  <link id="cpai-apple-icon" rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231E3A8A'/%3E%3C/svg%3E" />
+  <link id="cpai-manifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%E0%A4%85%E0%A4%AD%E0%A4%BF%E0%A4%AD%E0%A4%BE%E0%A4%B5%E0%A4%95%20%E0%A4%9B%E0%A4%BE%E0%A4%A4%E0%A5%8D%E0%A4%B0%20%E0%A4%B0%E0%A4%BF%E0%A4%AA%E0%A5%8B%E0%A4%B0%E0%A5%8D%E0%A4%9F%20%E0%A4%AA%E0%A5%8B%E0%A4%B0%E0%A5%8D%E0%A4%9F%E0%A4%B2%22%2C%22short_name%22%3A%22%E0%A4%B0%E0%A4%BF%E0%A4%AA%E0%A5%8B%E0%A4%B0%E0%A5%8D%E0%A4%9F%20%E0%A4%AA%E0%A5%8B%E0%A4%B0%E0%A5%8D%E0%A4%9F%E0%A4%B2%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230F172A%22%2C%22theme_color%22%3A%22%230F172A%22%7D" />
   <title>Coaching Pro AI - अभिभावक छात्र रिपोर्ट कार्ड</title>
   <meta name="description" content="Coaching Pro AI - अभिभावक छात्र रिपोर्ट कार्ड: छात्र की फीस स्थिति, बकाया/एडवांस विवरण, भुगतान इतिहास और परीक्षा परिणाम देखें।" />
   <meta property="og:site_name" content="Coaching Pro AI" />
@@ -566,6 +574,11 @@
     .row-right { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
     .fee-paid-amount { font-size: 0.98rem; font-weight: 800; color: #059669; }
     .fee-due-amount { font-size: 0.98rem; font-weight: 800; color: #DC2626; }
+    .exam-subject-line {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--royal-800);
+    }
     .exam-score-val { font-size: 0.96rem; font-weight: 800; color: var(--navy-950); }
     .exam-badge-line { font-size: 0.75rem; font-weight: 700; }
     .tone-topper { color: var(--green-700); }
@@ -901,6 +914,144 @@
       var CACHE_PREFIX = "cpai_parent_report_v2_";
       var FETCH_TIMEOUT_MS = 5000;
 
+      // Dynamic Royal Blue & Gold Home Screen Shortcut Icons (PNG Data-URI + Web App Manifest)
+      (function installHomeScreenBranding() {
+        try {
+          function drawEmblemPng(size) {
+            var canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+            var ctx = canvas.getContext("2d");
+            if (!ctx) return "";
+            var s = size / 512;
+            ctx.scale(s, s);
+
+            // Royal Blue gradient rounded background
+            var bg = ctx.createLinearGradient(0, 0, 512, 512);
+            bg.addColorStop(0, "#0F172A");
+            bg.addColorStop(0.55, "#1E3A8A");
+            bg.addColorStop(1, "#1D4ED8");
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, 512, 512);
+
+            // Subtle radial spotlight
+            var glow = ctx.createRadialGradient(256, 180, 20, 256, 220, 260);
+            glow.addColorStop(0, "rgba(251, 191, 36, 0.24)");
+            glow.addColorStop(1, "rgba(15, 23, 42, 0)");
+            ctx.fillStyle = glow;
+            ctx.fillRect(0, 0, 512, 512);
+
+            // Gold frame border
+            var gold = ctx.createLinearGradient(60, 60, 452, 452);
+            gold.addColorStop(0, "#FDE68A");
+            gold.addColorStop(0.5, "#F59E0B");
+            gold.addColorStop(1, "#D97706");
+            ctx.strokeStyle = gold;
+            ctx.lineWidth = 14;
+            ctx.beginPath();
+            if (ctx.roundRect) {
+              ctx.roundRect(26, 26, 460, 460, 92);
+            } else {
+              ctx.rect(26, 26, 460, 460);
+            }
+            ctx.stroke();
+
+            // Graduation cap mortarboard (Gold)
+            ctx.fillStyle = gold;
+            ctx.beginPath();
+            ctx.moveTo(256, 98);
+            ctx.lineTo(426, 170);
+            ctx.lineTo(256, 242);
+            ctx.lineTo(86, 170);
+            ctx.closePath();
+            ctx.fill();
+
+            // Cap skull base
+            ctx.fillStyle = "#FEF3C7";
+            ctx.beginPath();
+            ctx.moveTo(154, 202);
+            ctx.lineTo(154, 264);
+            ctx.quadraticCurveTo(256, 320, 358, 264);
+            ctx.lineTo(358, 202);
+            ctx.lineTo(256, 246);
+            ctx.closePath();
+            ctx.fill();
+
+            // Tassel cord & bead
+            ctx.strokeStyle = "#FBBF24";
+            ctx.lineWidth = 12;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(398, 182);
+            ctx.lineTo(398, 268);
+            ctx.stroke();
+            ctx.fillStyle = "#F59E0B";
+            ctx.beginPath();
+            ctx.arc(398, 274, 15, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Open book pages (Crisp White + Gold trim)
+            ctx.fillStyle = "#FFFFFF";
+            ctx.strokeStyle = "#F59E0B";
+            ctx.lineWidth = 9;
+            ctx.lineJoin = "round";
+            ctx.beginPath();
+            ctx.moveTo(120, 322);
+            ctx.quadraticCurveTo(188, 298, 256, 336);
+            ctx.quadraticCurveTo(324, 298, 392, 322);
+            ctx.lineTo(392, 408);
+            ctx.quadraticCurveTo(324, 384, 256, 420);
+            ctx.quadraticCurveTo(188, 384, 120, 408);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Center book spine
+            ctx.strokeStyle = "#1E3A8A";
+            ctx.lineWidth = 7;
+            ctx.beginPath();
+            ctx.moveTo(256, 336);
+            ctx.lineTo(256, 418);
+            ctx.stroke();
+
+            return canvas.toDataURL("image/png");
+          }
+
+          var png192 = drawEmblemPng(192);
+          var png512 = drawEmblemPng(512);
+          if (!png192 || !png512) return;
+
+          var elPngIcon = document.getElementById("cpai-favicon-png");
+          var elAppleIcon = document.getElementById("cpai-apple-icon");
+          var elManifest = document.getElementById("cpai-manifest");
+          if (elPngIcon) elPngIcon.href = png192;
+          if (elAppleIcon) elAppleIcon.href = png192;
+
+          var manifestObj = {
+            name: "अभिभावक छात्र रिपोर्ट पोर्टल",
+            short_name: "रिपोर्ट पोर्टल",
+            description: "Coaching Pro AI - अभिभावक छात्र रिपोर्ट कार्ड",
+            start_url: window.location.href,
+            display: "standalone",
+            background_color: "#0F172A",
+            theme_color: "#0F172A",
+            icons: [
+              { src: png192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+              { src: png512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+            ]
+          };
+
+          if (elManifest) {
+            if (typeof Blob !== "undefined" && typeof URL !== "undefined" && URL.createObjectURL) {
+              var blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+              elManifest.href = URL.createObjectURL(blob);
+            } else {
+              elManifest.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestObj));
+            }
+          }
+        } catch (e) { /* non-fatal on restricted environments */ }
+      })();
+
       var ICON_SVGS = {
         wa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.01c-.24.68-1.41 1.3-1.95 1.38-.51.08-1.16.11-1.87-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.27-5.06-4.47-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.04.91 2.19.07.15.12.32.02.52-.1.2-.15.32-.3.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.77 1.27 1.66 2.06 1.14 1.02 2.1 1.33 2.4 1.48.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.96.3.15.49.22.57.35.08.13.08.74-.16 1.42z"/></svg>',
         yt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.12C19.55 3.6 12 3.6 12 3.6s-7.55 0-9.4.48A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.12c1.85.48 9.4.48 9.4.48s7.55 0 9.4-.48a3 3 0 0 0 2.1-2.12A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>',
@@ -1004,12 +1155,147 @@
         if (!field) return [];
         if (Array.isArray(field)) return field;
         if (typeof field === "string") {
+          var trimmed = field.trim();
+          if (!trimmed) return [];
           try {
-            var parsed = JSON.parse(field);
-            return Array.isArray(parsed) ? parsed : [];
+            var parsed = JSON.parse(trimmed);
+            if (typeof parsed === "string") {
+              parsed = JSON.parse(parsed);
+            }
+            if (Array.isArray(parsed)) return parsed;
+            if (parsed && typeof parsed === "object") {
+              return Object.keys(parsed).map(function (k) { return parsed[k]; }).filter(function (item) {
+                return item && typeof item === "object";
+              });
+            }
+            return [];
           } catch (e) { return []; }
         }
+        if (typeof field === "object") {
+          return Object.keys(field).map(function (k) { return field[k]; }).filter(function (item) {
+            return item && typeof item === "object";
+          });
+        }
         return [];
+      }
+
+      function normalizeExamRecord(exam) {
+        if (!exam || typeof exam !== "object") return null;
+        var examName = String(
+          exam.exam_name || exam.examName || exam.test_name || exam.testName ||
+          exam.title || exam.name || exam.chapter || exam.topic || ""
+        ).trim();
+        var subject = String(
+          exam.subject || exam.subject_name || exam.subjectName || exam.paper || exam.course || ""
+        ).trim();
+        if (!examName && subject) {
+          examName = subject;
+          subject = "";
+        }
+        if (!examName) examName = "टेस्ट (Test)";
+
+        var rawDate = exam.date || exam.exam_date || exam.examDate || exam.test_date || exam.testDate || exam.created_at || "";
+
+        var obtainedVal = null;
+        var obtainedKeys = ["obtained", "obtained_marks", "obtainedMarks", "marks_obtained", "marksObtained", "marks", "score", "scored"];
+        for (var i = 0; i < obtainedKeys.length; i++) {
+          var ov = exam[obtainedKeys[i]];
+          if (ov !== null && ov !== undefined && ov !== "" && isFinite(Number(ov))) {
+            obtainedVal = Number(ov);
+            break;
+          }
+        }
+
+        var maxVal = null;
+        var maxKeys = ["total", "total_marks", "totalMarks", "max_marks", "maxMarks", "out_of", "outOf", "full_marks", "fullMarks"];
+        for (var j = 0; j < maxKeys.length; j++) {
+          var mv = exam[maxKeys[j]];
+          if (mv !== null && mv !== undefined && mv !== "" && isFinite(Number(mv)) && Number(mv) > 0) {
+            maxVal = Number(mv);
+            break;
+          }
+        }
+
+        var explicitPct = (exam.percentage !== null && exam.percentage !== undefined && exam.percentage !== "" && isFinite(Number(exam.percentage)))
+          ? Math.round(Number(exam.percentage))
+          : null;
+
+        if (obtainedVal === null && explicitPct === null) return null;
+
+        var obtained = obtainedVal !== null ? obtainedVal : 0;
+        var maxMarks = maxVal !== null ? maxVal : 100;
+        var pct = (obtainedVal !== null && maxMarks > 0)
+          ? Math.round((obtained / maxMarks) * 100)
+          : (explicitPct !== null ? explicitPct : 0);
+
+        return {
+          id: exam.id !== null && exam.id !== undefined ? String(exam.id) : "",
+          examName: examName,
+          subject: subject,
+          date: rawDate,
+          obtained: obtained,
+          maxMarks: maxMarks,
+          pct: pct
+        };
+      }
+
+      function collectAndMergeExams(student, externalExamRows) {
+        var examKeys = [
+          "exam_history", "exams_json", "tests_json", "exams",
+          "exam_scores", "test_scores", "tests", "exam_results", "results"
+        ];
+        var rawCombined = [];
+
+        if (student && typeof student === "object") {
+          examKeys.forEach(function (k) {
+            if (student[k]) {
+              rawCombined = rawCombined.concat(parseJsonArray(student[k]));
+            }
+          });
+          var nestedContainers = ["metadata", "meta", "details", "extra", "data", "info"];
+          nestedContainers.forEach(function (c) {
+            var sub = parseJsonObject(student[c]);
+            if (!sub) return;
+            examKeys.forEach(function (k) {
+              if (sub[k]) {
+                rawCombined = rawCombined.concat(parseJsonArray(sub[k]));
+              }
+            });
+          });
+        }
+
+        if (Array.isArray(externalExamRows) && externalExamRows.length > 0) {
+          rawCombined = rawCombined.concat(externalExamRows);
+        }
+
+        var seenIds = {};
+        var seenFingerprints = {};
+        var merged = [];
+
+        rawCombined.forEach(function (item) {
+          var norm = normalizeExamRecord(item);
+          if (!norm) return;
+          if (norm.id && seenIds[norm.id]) return;
+          var fp = [
+            norm.examName.toLowerCase(),
+            norm.subject.toLowerCase(),
+            String(norm.date || "").slice(0, 10),
+            String(norm.obtained),
+            String(norm.maxMarks)
+          ].join("|");
+          if (seenFingerprints[fp]) return;
+          if (norm.id) seenIds[norm.id] = true;
+          seenFingerprints[fp] = true;
+          merged.push(norm);
+        });
+
+        merged.sort(function (a, b) {
+          var ta = Date.parse(a.date || "") || 0;
+          var tb = Date.parse(b.date || "") || 0;
+          return tb - ta;
+        });
+
+        return merged;
       }
 
       function parseJsonObject(val) {
@@ -1149,12 +1435,13 @@
         } catch (e) { return null; }
       }
 
-      function writeCache(studentId, student, coaching) {
+      function writeCache(studentId, student, coaching, examResults) {
         try {
           window.localStorage.setItem(CACHE_PREFIX + studentId, JSON.stringify({
             ts: Date.now(),
             student: student,
-            coaching: coaching
+            coaching: coaching,
+            examResults: Array.isArray(examResults) ? examResults : []
           }));
         } catch (e) { /* ignore quota errors */ }
       }
@@ -1400,7 +1687,7 @@
         }
       }
 
-      function renderStudentReport(student, coachingAccount, urlState, isFromCache) {
+      function renderStudentReport(student, coachingAccount, urlState, isFromCache, externalExams) {
         elDiagCard.classList.add("hidden");
         elProfileStrip.classList.remove("hidden");
         elDashboardWrapper.classList.remove("hidden");
@@ -1516,9 +1803,8 @@
           });
         }
 
-        // Exam Performance List
-        var rawExams = student.exam_scores || student.test_scores || student.exams || student.tests || student.exam_results || student.results;
-        var examScores = parseJsonArray(rawExams);
+        // Exam Performance List (Merged from ALL student fields + public.exam_results)
+        var examScores = collectAndMergeExams(student, externalExams);
         elHomeBtnExamCount.textContent = String(examScores.length);
         elExamCount.textContent = examScores.length + " टेस्ट";
         elExamList.innerHTML = "";
@@ -1534,9 +1820,9 @@
           var validPctCount = 0;
 
           examScores.forEach(function (exam) {
-            var obtained = Number(exam.obtained !== undefined ? exam.obtained : (exam.marks !== undefined ? exam.marks : exam.score)) || 0;
-            var maxMarks = Number(exam.total !== undefined ? exam.total : (exam.max_marks !== undefined ? exam.max_marks : 100)) || 100;
-            var pct = maxMarks > 0 ? Math.round((obtained / maxMarks) * 100) : 0;
+            var obtained = exam.obtained;
+            var maxMarks = exam.maxMarks;
+            var pct = exam.pct;
             if (maxMarks > 0) { totalPctSum += pct; validPctCount++; }
 
             var badgeLabel = "✅ उत्तीर्ण (Pass)";
@@ -1560,13 +1846,19 @@
 
             var testTitle = document.createElement("span");
             testTitle.className = "row-title";
-            testTitle.textContent = stripParentPhoneNumbers(exam.test_name || exam.title || exam.chapter || exam.subject || "टेस्ट (Test)");
+            testTitle.textContent = stripParentPhoneNumbers(exam.examName);
+            leftDiv.appendChild(testTitle);
+
+            if (exam.subject && exam.subject.toLowerCase() !== exam.examName.toLowerCase()) {
+              var subjectSpan = document.createElement("span");
+              subjectSpan.className = "exam-subject-line";
+              subjectSpan.textContent = "विषय (Subject): " + stripParentPhoneNumbers(exam.subject);
+              leftDiv.appendChild(subjectSpan);
+            }
 
             var testDate = document.createElement("span");
             testDate.className = "row-meta num";
-            testDate.textContent = "दिनांक (Date): " + formatDateStr(exam.date || exam.exam_date);
-
-            leftDiv.appendChild(testTitle);
+            testDate.textContent = "दिनांक (Date): " + formatDateStr(exam.date);
             leftDiv.appendChild(testDate);
 
             var rightDiv = document.createElement("div");
@@ -1640,6 +1932,28 @@
           } catch (e) { /* non-fatal */ }
         }
         return null;
+      }
+
+      async function fetchExamResultsTable(studentRecord, fallbackId, headers) {
+        var idsToTry = [];
+        var primaryId = studentRecord && studentRecord.id !== null && studentRecord.id !== undefined
+          ? String(studentRecord.id).trim()
+          : "";
+        if (primaryId) idsToTry.push(primaryId);
+        if (fallbackId && idsToTry.indexOf(fallbackId) === -1) idsToTry.push(fallbackId);
+
+        var anyOk = false;
+        for (var i = 0; i < idsToTry.length; i++) {
+          try {
+            var url = SUPABASE_URL + "/rest/v1/exam_results?student_id=eq." + encodeURIComponent(idsToTry[i]) + "&select=*";
+            var res = await fetchWithTimeout(url, headers);
+            if (!res.ok) continue;
+            anyOk = true;
+            var rows = await res.json();
+            if (Array.isArray(rows) && rows.length > 0) return { ok: true, rows: rows };
+          } catch (e) { /* non-fatal */ }
+        }
+        return { ok: anyOk, rows: [] };
       }
 
       async function fetchStudentDirect(studentId, headers) {
@@ -1728,7 +2042,7 @@
         var hasCachedData = Boolean(cached && cached.student);
         if (!keepPage) {
           if (hasCachedData) {
-            renderStudentReport(cached.student, cached.coaching || null, state, true);
+            renderStudentReport(cached.student, cached.coaching || null, state, true, cached.examResults || []);
             showSyncStrip("ताज़ा लाइव डेटा अपडेट हो रहा है...", false);
           } else {
             elDiagCard.classList.add("hidden");
@@ -1796,16 +2110,26 @@
           }
 
           var studentRecord = result.student;
-          // Paint live student data immediately without waiting for secondary coaching lookup
-          renderStudentReport(studentRecord, cached ? cached.coaching : null, state, false);
+          var cachedCoaching = cached ? cached.coaching : null;
+          var cachedExams = cached && Array.isArray(cached.examResults) ? cached.examResults : [];
+
+          // Paint live student data immediately without waiting for secondary lookups
+          renderStudentReport(studentRecord, cachedCoaching, state, false, cachedExams);
           hideSyncStrip();
 
-          // Fetch coaching account settings (QR, helpline_number, social_links) in background
-          var coachingAccount = await fetchCoachingAccount(studentRecord, state.coaching, headers);
-          if (coachingAccount) {
-            renderCoachingAndSocial(coachingAccount, studentRecord, state.coaching);
+          // Fetch coaching account settings & public.exam_results table in parallel
+          var secondary = await Promise.all([
+            fetchCoachingAccount(studentRecord, state.coaching, headers),
+            fetchExamResultsTable(studentRecord, state.id, headers)
+          ]);
+          var coachingAccount = secondary[0] || cachedCoaching;
+          var examTableResp = secondary[1];
+          var finalExamRows = examTableResp.ok ? examTableResp.rows : cachedExams;
+
+          if (examTableResp.ok || secondary[0]) {
+            renderStudentReport(studentRecord, coachingAccount, state, false, finalExamRows);
           }
-          writeCache(state.id, studentRecord, coachingAccount || (cached ? cached.coaching : null));
+          writeCache(state.id, studentRecord, coachingAccount, finalExamRows);
         } catch (err) {
           if (err && err.name === "AbortError") {
             showDiagnosticError(
