@@ -1017,7 +1017,6 @@
             return canvas.toDataURL("image/png");
           }
 
-          var png180 = drawEmblemPng(180);
           var png192 = drawEmblemPng(192);
           var png512 = drawEmblemPng(512);
           if (!png192 || !png512) return;
@@ -1026,7 +1025,7 @@
           var elAppleIcon = document.getElementById("cpai-apple-icon");
           var elManifest = document.getElementById("cpai-manifest");
           if (elPngIcon) elPngIcon.href = png192;
-          if (elAppleIcon) elAppleIcon.href = png180 || png192;
+          if (elAppleIcon) elAppleIcon.href = png192;
 
           var manifestObj = {
             name: "अभिभावक छात्र रिपोर्ट पोर्टल",
@@ -1043,7 +1042,12 @@
           };
 
           if (elManifest) {
-            elManifest.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestObj));
+            if (typeof Blob !== "undefined" && typeof URL !== "undefined" && URL.createObjectURL) {
+              var blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+              elManifest.href = URL.createObjectURL(blob);
+            } else {
+              elManifest.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestObj));
+            }
           }
         } catch (e) { /* non-fatal on restricted environments */ }
       })();
@@ -1150,53 +1154,36 @@
       function parseJsonArray(field) {
         if (!field) return [];
         if (Array.isArray(field)) return field;
-        var target = field;
-        if (typeof target === "string") {
-          var trimmed = target.trim();
+        if (typeof field === "string") {
+          var trimmed = field.trim();
           if (!trimmed) return [];
           try {
-            target = JSON.parse(trimmed);
-            if (typeof target === "string") {
-              target = JSON.parse(target);
+            var parsed = JSON.parse(trimmed);
+            if (typeof parsed === "string") {
+              parsed = JSON.parse(parsed);
             }
+            if (Array.isArray(parsed)) return parsed;
+            if (parsed && typeof parsed === "object") {
+              return Object.keys(parsed).map(function (k) { return parsed[k]; }).filter(function (item) {
+                return item && typeof item === "object";
+              });
+            }
+            return [];
           } catch (e) { return []; }
         }
-        if (Array.isArray(target)) return target;
-        if (target && typeof target === "object") {
-          var wrapperKeys = ["exams", "exam_history", "tests", "exam_scores", "test_scores", "results", "exam_results", "items", "records", "data", "list"];
-          for (var w = 0; w < wrapperKeys.length; w++) {
-            if (Array.isArray(target[wrapperKeys[w]])) {
-              return target[wrapperKeys[w]];
-            }
-          }
-          if (
-            target.exam_name !== undefined || target.examName !== undefined ||
-            target.test_name !== undefined || target.testName !== undefined ||
-            target.obtained !== undefined || target.obtained_marks !== undefined ||
-            target.marks_obtained !== undefined || target.marks !== undefined ||
-            target.score !== undefined
-          ) {
-            return [target];
-          }
-          var collected = [];
-          Object.keys(target).forEach(function (k) {
-            var val = target[k];
-            if (Array.isArray(val)) {
-              collected = collected.concat(val);
-            } else if (val && typeof val === "object") {
-              collected.push(val);
-            }
+        if (typeof field === "object") {
+          return Object.keys(field).map(function (k) { return field[k]; }).filter(function (item) {
+            return item && typeof item === "object";
           });
-          return collected;
         }
         return [];
       }
 
       function normalizeExamRecord(exam) {
-        if (!exam || typeof exam !== "object" || Array.isArray(exam)) return null;
+        if (!exam || typeof exam !== "object") return null;
         var examName = String(
           exam.exam_name || exam.examName || exam.test_name || exam.testName ||
-          exam.exam_title || exam.examTitle || exam.title || exam.name || exam.chapter || exam.topic || ""
+          exam.title || exam.name || exam.chapter || exam.topic || ""
         ).trim();
         var subject = String(
           exam.subject || exam.subject_name || exam.subjectName || exam.paper || exam.course || ""
@@ -1210,33 +1197,17 @@
         var rawDate = exam.date || exam.exam_date || exam.examDate || exam.test_date || exam.testDate || exam.created_at || "";
 
         var obtainedVal = null;
-        var parsedSlashMax = null;
-        var obtainedKeys = [
-          "obtained", "obtained_marks", "obtainedMarks", "marks_obtained", "marksObtained",
-          "marks_scored", "marksScored", "marks", "score", "scored", "got", "obtain"
-        ];
+        var obtainedKeys = ["obtained", "obtained_marks", "obtainedMarks", "marks_obtained", "marksObtained", "marks", "score", "scored"];
         for (var i = 0; i < obtainedKeys.length; i++) {
           var ov = exam[obtainedKeys[i]];
-          if (ov !== null && ov !== undefined && ov !== "") {
-            if (typeof ov === "string" && /^\s*\d+(?:\.\d+)?\s*\/\s*\d+(?:\.\d+)?\s*$/.test(ov)) {
-              var parts = ov.split("/");
-              obtainedVal = Number(parts[0].trim());
-              if (Number(parts[1].trim()) > 0) parsedSlashMax = Number(parts[1].trim());
-              break;
-            }
-            if (isFinite(Number(ov))) {
-              obtainedVal = Number(ov);
-              break;
-            }
+          if (ov !== null && ov !== undefined && ov !== "" && isFinite(Number(ov))) {
+            obtainedVal = Number(ov);
+            break;
           }
         }
 
-        var maxVal = parsedSlashMax;
-        var maxKeys = [
-          "total", "total_marks", "totalMarks", "max_marks", "maxMarks",
-          "out_of", "outOf", "full_marks", "fullMarks", "maximum_marks", "maximumMarks",
-          "total_score", "totalScore"
-        ];
+        var maxVal = null;
+        var maxKeys = ["total", "total_marks", "totalMarks", "max_marks", "maxMarks", "out_of", "outOf", "full_marks", "fullMarks"];
         for (var j = 0; j < maxKeys.length; j++) {
           var mv = exam[maxKeys[j]];
           if (mv !== null && mv !== undefined && mv !== "" && isFinite(Number(mv)) && Number(mv) > 0) {
@@ -1245,9 +1216,8 @@
           }
         }
 
-        var pctRaw = exam.percentage !== undefined ? exam.percentage : (exam.percent !== undefined ? exam.percent : exam.pct);
-        var explicitPct = (pctRaw !== null && pctRaw !== undefined && pctRaw !== "" && isFinite(Number(pctRaw)))
-          ? Math.round(Number(pctRaw))
+        var explicitPct = (exam.percentage !== null && exam.percentage !== undefined && exam.percentage !== "" && isFinite(Number(exam.percentage)))
+          ? Math.round(Number(exam.percentage))
           : null;
 
         if (obtainedVal === null && explicitPct === null) return null;
