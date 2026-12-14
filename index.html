@@ -80,6 +80,24 @@
     }
     @media (min-width: 768px) { .container { padding: 22px; } }
 
+    /* Top Promotional / Report Banner Image (./card.png) */
+    .top-banner-card {
+      width: 100%;
+      margin-bottom: 14px;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      border: 1.5px solid rgba(245, 158, 11, 0.52);
+      background: linear-gradient(135deg, var(--navy-950) 0%, var(--royal-800) 100%);
+      box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.25);
+    }
+    .top-banner-img {
+      width: 100%;
+      height: auto;
+      max-height: 220px;
+      object-fit: cover;
+      display: block;
+    }
+
     /* Royal Blue & Gold Verified Coaching & Teacher Trust Card */
     .portal-header {
       background: linear-gradient(135deg, var(--navy-950) 0%, var(--royal-800) 68%, #1E40AF 100%);
@@ -749,8 +767,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 12px;
-      padding: 11px 14px;
+      padding: 12px 14px;
       border-radius: var(--radius-md);
       background: var(--bg-subtle);
       border: 1px solid var(--border-hairline);
@@ -758,8 +777,26 @@
     .exam-compact-left {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      align-items: flex-start;
+      gap: 5px;
       min-width: 0;
+      flex: 1 1 190px;
+    }
+    .exam-subject-badge {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      max-width: 100%;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #EFF6FF;
+      border: 1px solid #93C5FD;
+      color: var(--royal-800);
+      font-size: 0.78rem;
+      font-weight: 800;
+      line-height: 1.3;
+      word-break: break-word;
     }
     .exam-compact-submeta {
       font-size: 0.76rem;
@@ -778,7 +815,7 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 3px;
+      gap: 4px;
       flex-shrink: 0;
     }
     .exam-status-pill {
@@ -928,6 +965,18 @@
 </head>
 <body>
   <div class="container">
+    <!-- TOP PORTAL BANNER GRAPHIC (./card.png with zero-broken-icon fallback) -->
+    <div class="top-banner-card">
+      <img
+        src="./card.png"
+        alt="अभिभावक छात्र रिपोर्ट कार्ड"
+        class="top-banner-img"
+        loading="eager"
+        decoding="async"
+        onerror="this.style.display='none';if(this.parentElement){this.parentElement.style.display='none';}"
+      />
+    </div>
+
     <!-- TOP ROYAL BLUE & GOLD VERIFIED COACHING & TEACHER TRUST CARD -->
     <header class="portal-header" aria-label="Verified Coaching and Teacher Card">
       <div class="header-top-row">
@@ -1565,20 +1614,34 @@
 
       function normalizeExamRecord(exam) {
         if (!exam || typeof exam !== "object") return null;
+        var subject = String(
+          exam.subject || exam.sub || exam.subject_name || exam.subjectName ||
+          exam.subject_title || exam.paper || exam.course || exam.vishay || ""
+        ).trim();
+        if (!subject) subject = "सामान्य विषय";
+
+        var testType = String(
+          exam.test_type || exam.testType || exam.exam_type || exam.examType ||
+          exam.assessment_type || exam.category || ""
+        ).trim();
+        var rawKind = String(exam.type || "").trim();
+        if (!testType && rawKind && !/^(exam|test|result|marks|score)$/i.test(rawKind)) {
+          testType = rawKind;
+        }
+
+        var testClass = String(
+          exam.class || exam.class_name || exam.className || exam.standard || exam.grade || ""
+        ).trim();
+
         var examName = String(
           exam.test_name || exam.testName || exam.exam_name || exam.examName ||
           exam.exam_title || exam.examTitle || exam.test_title || exam.testTitle ||
           exam.title || exam.name || exam.test || exam.exam ||
           exam.assessment || exam.chapter || exam.topic || exam.label || ""
         ).trim();
-        var subject = String(
-          exam.subject || exam.subject_name || exam.subjectName || exam.paper || exam.course || ""
-        ).trim();
-        if (!examName && subject) {
-          examName = subject;
-          subject = "";
+        if (!examName) {
+          examName = testType || "टेस्ट (Test)";
         }
-        if (!examName) examName = "टेस्ट (Test)";
 
         var rawDate = exam.date || exam.exam_date || exam.examDate || exam.test_date || exam.testDate || exam.created_at || "";
 
@@ -1639,6 +1702,8 @@
           id: exam.id !== null && exam.id !== undefined ? String(exam.id) : "",
           examName: examName,
           subject: subject,
+          testType: testType,
+          testClass: testClass,
           date: rawDate,
           obtained: obtained,
           maxMarks: maxMarks,
@@ -2674,6 +2739,10 @@
           var totalPctSum = 0;
           var validPctCount = 0;
 
+          var studentClassLabel = stripParentPhoneNumbers(
+            getFieldDeep(effectiveStudent, ["class", "class_name", "className", "standard", "grade", "course"]) || urlState.className || ""
+          );
+
           examScores.forEach(function (exam) {
             var obtained = exam.obtained;
             var maxMarks = exam.maxMarks;
@@ -2691,6 +2760,12 @@
             var leftDiv = document.createElement("div");
             leftDiv.className = "exam-compact-left";
 
+            var subjectText = stripParentPhoneNumbers(exam.subject || "सामान्य विषय");
+            var subjectBadge = document.createElement("span");
+            subjectBadge.className = "exam-subject-badge";
+            subjectBadge.textContent = "📘 विषय: " + subjectText;
+            leftDiv.appendChild(subjectBadge);
+
             var testTitle = document.createElement("span");
             testTitle.className = "row-title";
             testTitle.textContent = stripParentPhoneNumbers(exam.examName);
@@ -2698,11 +2773,19 @@
 
             var subMeta = document.createElement("div");
             subMeta.className = "exam-compact-submeta";
-            if (exam.subject && exam.subject.toLowerCase() !== exam.examName.toLowerCase()) {
-              var subjectSpan = document.createElement("span");
-              subjectSpan.className = "exam-compact-subj";
-              subjectSpan.textContent = stripParentPhoneNumbers(exam.subject);
-              subMeta.appendChild(subjectSpan);
+            var typeAndClass = [];
+            if (exam.testType && exam.testType.toLowerCase() !== exam.examName.toLowerCase()) {
+              typeAndClass.push(stripParentPhoneNumbers(exam.testType));
+            }
+            var clsLabel = stripParentPhoneNumbers(exam.testClass || studentClassLabel);
+            if (clsLabel && clsLabel !== "--") {
+              typeAndClass.push(clsLabel);
+            }
+            if (typeAndClass.length > 0) {
+              var typeSpan = document.createElement("span");
+              typeSpan.className = "exam-compact-subj";
+              typeSpan.textContent = typeAndClass.join(" • ");
+              subMeta.appendChild(typeSpan);
               var sepSpan = document.createElement("span");
               sepSpan.textContent = "·";
               subMeta.appendChild(sepSpan);
@@ -3352,11 +3435,11 @@
         elBtnLiveRefresh.addEventListener("click", function () { initPortal({ keepPage: true }); });
       }
 
-      // Real auto-update every 15 seconds (flicker-free silent background sync) + tab visibility focus
+      // Real auto-update every 5 seconds (flicker-free silent background sync) + tab visibility focus
       setInterval(function () {
         if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
         initPortal({ keepPage: true, silent: true });
-      }, 15000);
+      }, 5000);
 
       document.addEventListener("visibilitychange", function () {
         if (document.visibilityState === "visible") {
