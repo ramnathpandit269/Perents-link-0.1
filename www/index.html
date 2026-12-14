@@ -83,22 +83,6 @@
     }
     @media (min-width: 768px) { .container { padding: 22px; } }
 
-    /* Top Promotional / Report Banner Image (./card.png) */
-    .top-banner-card {
-      width: 100%;
-      margin-bottom: 14px;
-      border-radius: var(--radius-xl);
-      overflow: hidden;
-      border: 1.5px solid rgba(245, 158, 11, 0.52);
-      background: linear-gradient(135deg, var(--navy-950) 0%, var(--royal-800) 100%);
-      box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.25);
-    }
-    .top-banner-img {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-
     /* Royal Blue & Gold Verified Coaching & Teacher Trust Card */
     .portal-header {
       background: linear-gradient(135deg, var(--navy-950) 0%, var(--royal-800) 68%, #1E40AF 100%);
@@ -966,18 +950,6 @@
 </head>
 <body>
   <div class="container">
-    <!-- TOP PORTAL BANNER GRAPHIC (./card.png with zero-broken-icon fallback) -->
-    <div class="top-banner-card">
-      <img
-        src="./card.png"
-        alt="अभिभावक छात्र रिपोर्ट कार्ड"
-        class="top-banner-img"
-        loading="eager"
-        decoding="async"
-        onerror="this.style.display='none';if(this.parentElement){this.parentElement.style.display='none';}"
-      />
-    </div>
-
     <!-- TOP ROYAL BLUE & GOLD VERIFIED COACHING & TEACHER TRUST CARD -->
     <header class="portal-header" aria-label="Verified Coaching and Teacher Card">
       <div class="header-top-row">
