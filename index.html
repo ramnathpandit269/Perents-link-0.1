@@ -604,6 +604,79 @@
       color: var(--text-soft); font-size: 0.85rem;
     }
 
+    /* Collapsible Exam Sync Diagnostic Box */
+    .exam-diag-box {
+      margin-top: 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid #F59E0B;
+      background: #FFFBEB;
+      overflow: hidden;
+    }
+    .exam-diag-box.has-error {
+      border-color: var(--red-600);
+      background: #FEF2F2;
+    }
+    .exam-diag-summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #92400E;
+      user-select: none;
+    }
+    .exam-diag-box.has-error .exam-diag-summary { color: var(--red-700); }
+    .exam-diag-summary::-webkit-details-marker { display: none; }
+    .exam-diag-chevron {
+      font-size: 0.74rem;
+      font-weight: 700;
+      opacity: 0.85;
+      flex-shrink: 0;
+      transition: transform 0.16s ease;
+    }
+    .exam-diag-box[open] .exam-diag-chevron { transform: rotate(180deg); }
+    .exam-diag-body {
+      padding: 12px 14px 14px;
+      border-top: 1px solid rgba(245, 158, 11, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.79rem;
+      color: var(--navy-950);
+    }
+    .exam-diag-box.has-error .exam-diag-body { border-top-color: rgba(220, 38, 38, 0.25); }
+    .exam-diag-item {
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      padding: 9px 11px;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+    .exam-diag-label {
+      font-weight: 800;
+      color: var(--royal-800);
+      margin-bottom: 3px;
+      display: block;
+    }
+    .exam-diag-mono {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-hairline);
+      margin-top: 5px;
+      display: block;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
     .portal-footer {
       margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--border-hairline);
       display: flex; flex-direction: column; align-items: center; gap: 8px;
@@ -881,6 +954,13 @@
             <span id="ui-exam-count" class="num" style="font-size:0.8rem;font-weight:700;color:var(--text-muted);">0 टेस्ट</span>
           </div>
           <ul id="ui-exam-list" class="clean-list"></ul>
+          <details id="ui-exam-diagnostic-box" class="exam-diag-box hidden">
+            <summary class="exam-diag-summary">
+              <span id="ui-exam-diagnostic-title">🔍 डेटा जांच रिपोर्ट (Sync Diagnostic)</span>
+              <span class="exam-diag-chevron" aria-hidden="true">▼</span>
+            </summary>
+            <div id="ui-exam-diagnostic-body" class="exam-diag-body"></div>
+          </details>
         </div>
       </section>
 
@@ -1017,7 +1097,6 @@
             return canvas.toDataURL("image/png");
           }
 
-          var png180 = drawEmblemPng(180);
           var png192 = drawEmblemPng(192);
           var png512 = drawEmblemPng(512);
           if (!png192 || !png512) return;
@@ -1027,7 +1106,7 @@
           var elAppleIcon = document.getElementById("cpai-apple-icon");
           var elManifest = document.getElementById("cpai-manifest");
           if (elPngIcon) elPngIcon.href = png192;
-          if (elAppleIcon) elAppleIcon.href = png180 || png192;
+          if (elAppleIcon) elAppleIcon.href = png192;
 
           var manifestIcons = [
             { src: png192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
@@ -1049,7 +1128,12 @@
           };
 
           if (elManifest) {
-            elManifest.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestObj));
+            if (typeof Blob !== "undefined" && typeof URL !== "undefined" && URL.createObjectURL) {
+              var blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+              elManifest.href = URL.createObjectURL(blob);
+            } else {
+              elManifest.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestObj));
+            }
           }
         } catch (e) { /* non-fatal on restricted environments */ }
       })();
@@ -1123,6 +1207,9 @@
       var elExamAvg = document.getElementById("ui-exam-avg");
       var elExamCount = document.getElementById("ui-exam-count");
       var elExamList = document.getElementById("ui-exam-list");
+      var elExamDiagBox = document.getElementById("ui-exam-diagnostic-box");
+      var elExamDiagTitle = document.getElementById("ui-exam-diagnostic-title");
+      var elExamDiagBody = document.getElementById("ui-exam-diagnostic-body");
 
       // Utilities
       function stripParentPhoneNumbers(input) {
@@ -1153,56 +1240,75 @@
         return parsed.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
       }
 
+      function unwrapObjectToArray(obj) {
+        if (!obj || typeof obj !== "object" || Array.isArray(obj)) return [];
+        var wrapperKeys = [
+          "exams", "exam_history", "exams_json", "tests", "tests_json",
+          "results", "exam_results", "exam_scores", "test_scores",
+          "items", "records", "list", "entries", "data"
+        ];
+        for (var i = 0; i < wrapperKeys.length; i++) {
+          var wk = wrapperKeys[i];
+          if (Array.isArray(obj[wk])) return obj[wk];
+          if (typeof obj[wk] === "string") {
+            var nested = parseJsonArray(obj[wk]);
+            if (nested.length > 0) return nested;
+          }
+        }
+        // Single exam object check
+        if (
+          obj.obtained !== undefined || obj.obtained_marks !== undefined || obj.obtainedMarks !== undefined ||
+          obj.marks_obtained !== undefined || obj.marksObtained !== undefined || obj.marks_scored !== undefined ||
+          obj.marks !== undefined || obj.score !== undefined || obj.scored !== undefined ||
+          obj.exam_name !== undefined || obj.examName !== undefined || obj.test_name !== undefined || obj.testName !== undefined
+        ) {
+          return [obj];
+        }
+        return Object.keys(obj).map(function (k) { return obj[k]; }).filter(function (item) {
+          return item && typeof item === "object";
+        });
+      }
+
       function parseJsonArray(field) {
         if (!field) return [];
         if (Array.isArray(field)) return field;
-        var target = field;
-        if (typeof target === "string") {
-          var trimmed = target.trim();
+        if (typeof field === "string") {
+          var trimmed = field.trim();
           if (!trimmed) return [];
           try {
-            target = JSON.parse(trimmed);
-            if (typeof target === "string") {
-              target = JSON.parse(target);
+            var parsed = JSON.parse(trimmed);
+            if (typeof parsed === "string") {
+              parsed = JSON.parse(parsed);
             }
+            if (Array.isArray(parsed)) return parsed;
+            if (parsed && typeof parsed === "object") {
+              return unwrapObjectToArray(parsed);
+            }
+            return [];
           } catch (e) { return []; }
         }
-        if (Array.isArray(target)) return target;
-        if (target && typeof target === "object") {
-          var wrapperKeys = ["exams", "exam_history", "tests", "exam_scores", "test_scores", "results", "exam_results", "items", "records", "data", "list"];
-          for (var w = 0; w < wrapperKeys.length; w++) {
-            if (Array.isArray(target[wrapperKeys[w]])) {
-              return target[wrapperKeys[w]];
-            }
-          }
-          if (
-            target.exam_name !== undefined || target.examName !== undefined ||
-            target.test_name !== undefined || target.testName !== undefined ||
-            target.obtained !== undefined || target.obtained_marks !== undefined ||
-            target.marks_obtained !== undefined || target.marks !== undefined ||
-            target.score !== undefined
-          ) {
-            return [target];
-          }
-          var collected = [];
-          Object.keys(target).forEach(function (k) {
-            var val = target[k];
-            if (Array.isArray(val)) {
-              collected = collected.concat(val);
-            } else if (val && typeof val === "object") {
-              collected.push(val);
-            }
-          });
-          return collected;
+        if (typeof field === "object") {
+          return unwrapObjectToArray(field);
         }
         return [];
       }
 
+      function parseFractionMarks(rawVal) {
+        if (typeof rawVal !== "string") return null;
+        var m = rawVal.trim().match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+        if (!m) return null;
+        var obt = Number(m[1]);
+        var tot = Number(m[2]);
+        if (!isFinite(obt) || !isFinite(tot) || tot <= 0) return null;
+        return { obtained: obt, maxMarks: tot };
+      }
+
       function normalizeExamRecord(exam) {
-        if (!exam || typeof exam !== "object" || Array.isArray(exam)) return null;
+        if (!exam || typeof exam !== "object") return null;
         var examName = String(
-          exam.exam_name || exam.examName || exam.test_name || exam.testName ||
-          exam.exam_title || exam.examTitle || exam.title || exam.name || exam.chapter || exam.topic || ""
+          exam.exam_name || exam.examName || exam.exam_title || exam.examTitle ||
+          exam.test_name || exam.testName || exam.title || exam.name ||
+          exam.assessment || exam.chapter || exam.topic || ""
         ).trim();
         var subject = String(
           exam.subject || exam.subject_name || exam.subjectName || exam.paper || exam.course || ""
@@ -1216,32 +1322,31 @@
         var rawDate = exam.date || exam.exam_date || exam.examDate || exam.test_date || exam.testDate || exam.created_at || "";
 
         var obtainedVal = null;
-        var parsedSlashMax = null;
+        var fractionMaxVal = null;
         var obtainedKeys = [
-          "obtained", "obtained_marks", "obtainedMarks", "marks_obtained", "marksObtained",
-          "marks_scored", "marksScored", "marks", "score", "scored", "got", "obtain"
+          "obtained", "obtained_marks", "obtainedMarks", "marks_obtained",
+          "marksObtained", "marks_scored", "marksScored", "marks", "score", "scored"
         ];
         for (var i = 0; i < obtainedKeys.length; i++) {
           var ov = exam[obtainedKeys[i]];
           if (ov !== null && ov !== undefined && ov !== "") {
-            if (typeof ov === "string" && /^\s*\d+(?:\.\d+)?\s*\/\s*\d+(?:\.\d+)?\s*$/.test(ov)) {
-              var parts = ov.split("/");
-              obtainedVal = Number(parts[0].trim());
-              if (Number(parts[1].trim()) > 0) parsedSlashMax = Number(parts[1].trim());
-              break;
-            }
             if (isFinite(Number(ov))) {
               obtainedVal = Number(ov);
+              break;
+            }
+            var frac = parseFractionMarks(ov);
+            if (frac) {
+              obtainedVal = frac.obtained;
+              fractionMaxVal = frac.maxMarks;
               break;
             }
           }
         }
 
-        var maxVal = parsedSlashMax;
+        var maxVal = null;
         var maxKeys = [
           "total", "total_marks", "totalMarks", "max_marks", "maxMarks",
-          "out_of", "outOf", "full_marks", "fullMarks", "maximum_marks", "maximumMarks",
-          "total_score", "totalScore"
+          "maximum_marks", "maximumMarks", "out_of", "outOf", "full_marks", "fullMarks"
         ];
         for (var j = 0; j < maxKeys.length; j++) {
           var mv = exam[maxKeys[j]];
@@ -1249,6 +1354,9 @@
             maxVal = Number(mv);
             break;
           }
+        }
+        if (maxVal === null && fractionMaxVal !== null) {
+          maxVal = fractionMaxVal;
         }
 
         var pctRaw = exam.percentage !== undefined ? exam.percentage : (exam.percent !== undefined ? exam.percent : exam.pct);
@@ -1281,41 +1389,133 @@
         if (/^(exam|test|quiz|assessment|result|marks|exam_result|test_result)$/.test(kind)) return true;
         var hasExamScoreKey = (
           entry.obtained !== undefined || entry.obtained_marks !== undefined || entry.obtainedMarks !== undefined ||
-          entry.marks_obtained !== undefined || entry.marksObtained !== undefined || entry.marks !== undefined ||
-          entry.score !== undefined || entry.scored !== undefined || entry.total_marks !== undefined ||
-          entry.totalMarks !== undefined || entry.max_marks !== undefined || entry.maxMarks !== undefined
+          entry.marks_obtained !== undefined || entry.marksObtained !== undefined || entry.marks_scored !== undefined ||
+          entry.marks !== undefined || entry.score !== undefined || entry.scored !== undefined ||
+          entry.total_marks !== undefined || entry.totalMarks !== undefined || entry.max_marks !== undefined || entry.maxMarks !== undefined
         );
-        var hasExamMetaKey = Boolean(entry.exam_name || entry.examName || entry.test_name || entry.testName || entry.subject || entry.subject_name);
+        var hasExamMetaKey = Boolean(
+          entry.exam_name || entry.examName || entry.exam_title || entry.test_name ||
+          entry.testName || entry.subject || entry.subject_name
+        );
         return hasExamScoreKey && hasExamMetaKey;
+      }
+
+      function looksLikeExamRecord(entry) {
+        if (!entry || typeof entry !== "object" || Array.isArray(entry)) return false;
+        var kind = String(entry.type || entry.entry_type || entry.transaction_type || entry.kind || entry.category || entry.record_type || "").trim().toLowerCase();
+        if (/^(fee|fees|payment|receipt|tuition|due|initial|previous_due|advance|pending)$/.test(kind)) return false;
+        if (/^(exam|test|quiz|assessment|result|marks|exam_result|test_result)$/.test(kind)) return true;
+        var hasScoreKey = (
+          entry.obtained !== undefined || entry.obtained_marks !== undefined || entry.obtainedMarks !== undefined ||
+          entry.marks_obtained !== undefined || entry.marksObtained !== undefined || entry.marks_scored !== undefined ||
+          entry.marksScored !== undefined || entry.marks !== undefined || entry.score !== undefined ||
+          entry.scored !== undefined || entry.percentage !== undefined || entry.percent !== undefined || entry.pct !== undefined
+        );
+        var hasFeeKey = (
+          entry.amount !== undefined || entry.paid_amount !== undefined || entry.payment_mode !== undefined ||
+          entry.total_fee !== undefined || entry.paid_fee !== undefined
+        );
+        var hasExamMeta = Boolean(
+          entry.exam_name || entry.examName || entry.exam_title || entry.test_name || entry.testName ||
+          entry.subject || entry.subject_name || entry.total_marks !== undefined || entry.max_marks !== undefined
+        );
+        if (hasFeeKey && !hasExamMeta && !hasScoreKey) return false;
+        return hasScoreKey && (hasExamMeta || !hasFeeKey);
+      }
+
+      function describeFieldValue(val) {
+        if (val === undefined) return "column missing (टेबल में कॉलम नहीं)";
+        if (val === null) return "null";
+        if (typeof val === "string") {
+          var t = val.trim();
+          if (!t) return '"" (empty string)';
+          if (t === "[]") return "[] (empty array)";
+          if (t === "{}") return "{} (empty object)";
+          var parsedArr = parseJsonArray(t);
+          if (parsedArr.length > 0) return "JSON string (" + parsedArr.length + " items)";
+          return "string (len=" + t.length + ")";
+        }
+        if (Array.isArray(val)) {
+          return val.length === 0 ? "[] (empty array)" : "array (" + val.length + " items)";
+        }
+        if (typeof val === "object") {
+          var keys = Object.keys(val);
+          return keys.length === 0 ? "{} (empty object)" : "object (" + keys.length + " keys)";
+        }
+        return typeof val;
       }
 
       function collectAndMergeExams(student, externalExamRows) {
         var examKeys = [
-          "exam_history", "exams_json", "tests_json", "exams",
-          "exam_scores", "test_scores", "tests", "exam_results", "results"
+          "exam_history", "exams_json", "tests_json", "exams", "results",
+          "exam_scores", "test_scores", "tests", "exam_results"
         ];
         var ledgerKeys = ["ledger", "ledger_json", "student_ledger"];
+        var skipDynamicKeys = {
+          id: 1, student_id: 1, coaching_id: 1, institute_id: 1, user_id: 1, owner_id: 1,
+          secret_token: 1, masked_token: 1, name: 1, student_name: 1, full_name: 1,
+          class: 1, class_name: 1, className: 1, standard: 1, grade: 1, course: 1,
+          batch: 1, batch_name: 1, batchName: 1, batch_time: 1, section: 1,
+          roll_no: 1, rollNo: 1, roll_number: 1, roll: 1, sr_no: 1, admission_no: 1,
+          phone_last4: 1, mobile_last4: 1, coaching_name: 1, coaching_logo: 1, logo_url: 1,
+          payment_qr: 1, qr_url: 1, upi_id: 1, helpline_number: 1,
+          total_fee: 1, paid_fee: 1, previous_due: 1, due_fee: 1, advance_fee: 1,
+          transactions: 1, fee_history: 1, fee_transactions: 1, payments: 1, payment_history: 1,
+          created_at: 1, updated_at: 1, _rawColumns: 1
+        };
+        examKeys.forEach(function (k) { skipDynamicKeys[k] = 1; });
+        ledgerKeys.forEach(function (k) { skipDynamicKeys[k] = 1; });
+
         var rawCombined = [];
+        var matchedDynamicKeys = [];
+        var explicitFieldStates = {};
 
         if (student && typeof student === "object") {
           examKeys.forEach(function (k) {
+            explicitFieldStates[k] = describeFieldValue(student[k]);
             if (student[k]) {
               rawCombined = rawCombined.concat(parseJsonArray(student[k]));
             }
           });
           ledgerKeys.forEach(function (lk) {
             if (student[lk]) {
+              explicitFieldStates[lk] = describeFieldValue(student[lk]);
               parseJsonArray(student[lk]).forEach(function (entry) {
                 if (isExamLedgerEntry(entry)) rawCombined.push(entry);
               });
             }
           });
+
+          // Deep dynamic scan across ALL keys of `student` (catches custom JSON strings/arrays/objects)
+          Object.keys(student).forEach(function (key) {
+            if (skipDynamicKeys[key]) return;
+            var val = student[key];
+            if (!val) return;
+            var isJsonCandidate = Array.isArray(val) ||
+              (typeof val === "object") ||
+              (typeof val === "string" && /^[\[\{]/.test(val.trim()));
+            if (!isJsonCandidate) return;
+
+            var items = parseJsonArray(val);
+            var validExamItems = [];
+            items.forEach(function (entry) {
+              if (looksLikeExamRecord(entry)) validExamItems.push(entry);
+            });
+            if (validExamItems.length > 0) {
+              matchedDynamicKeys.push(key + " (" + validExamItems.length + ")");
+              rawCombined = rawCombined.concat(validExamItems);
+            } else if (/exam|test|mark|score|result|quiz/i.test(key)) {
+              explicitFieldStates[key] = describeFieldValue(val);
+            }
+          });
+
           var nestedContainers = ["metadata", "meta", "details", "extra", "data", "info"];
           nestedContainers.forEach(function (c) {
             var sub = parseJsonObject(student[c]);
             if (!sub) return;
             examKeys.forEach(function (k) {
               if (sub[k]) {
+                explicitFieldStates[c + "." + k] = describeFieldValue(sub[k]);
                 rawCombined = rawCombined.concat(parseJsonArray(sub[k]));
               }
             });
@@ -1323,6 +1523,19 @@
               if (sub[lk]) {
                 parseJsonArray(sub[lk]).forEach(function (entry) {
                   if (isExamLedgerEntry(entry)) rawCombined.push(entry);
+                });
+              }
+            });
+            Object.keys(sub).forEach(function (subKey) {
+              if (skipDynamicKeys[subKey]) return;
+              var sval = sub[subKey];
+              if (!sval) return;
+              if (Array.isArray(sval) || typeof sval === "object" || (typeof sval === "string" && /^[\[\{]/.test(sval.trim()))) {
+                parseJsonArray(sval).forEach(function (entry) {
+                  if (looksLikeExamRecord(entry)) {
+                    matchedDynamicKeys.push(c + "." + subKey);
+                    rawCombined.push(entry);
+                  }
                 });
               }
             });
@@ -1359,6 +1572,14 @@
           var tb = Date.parse(b.date || "") || 0;
           return tb - ta;
         });
+
+        merged._audit = {
+          columns: (student && Array.isArray(student._rawColumns) && student._rawColumns.length > 0)
+            ? student._rawColumns
+            : (student && typeof student === "object" ? Object.keys(student) : []),
+          fieldStates: explicitFieldStates,
+          matchedDynamicKeys: matchedDynamicKeys
+        };
 
         return merged;
       }
@@ -1449,6 +1670,7 @@
           clean[key] = raw[key];
         });
         if (last4) clean.phone_last4 = last4;
+        clean._rawColumns = Object.keys(raw);
         return clean;
       }
 
@@ -1500,13 +1722,14 @@
         } catch (e) { return null; }
       }
 
-      function writeCache(studentId, student, coaching, examResults) {
+      function writeCache(studentId, student, coaching, examResults, examDiagnostics) {
         try {
           window.localStorage.setItem(CACHE_PREFIX + studentId, JSON.stringify({
             ts: Date.now(),
             student: student,
             coaching: coaching,
-            examResults: Array.isArray(examResults) ? examResults : []
+            examResults: Array.isArray(examResults) ? examResults : [],
+            examDiagnostics: Array.isArray(examDiagnostics) ? examDiagnostics : []
           }));
         } catch (e) { /* ignore quota errors */ }
       }
@@ -1752,7 +1975,7 @@
         }
       }
 
-      function renderStudentReport(student, coachingAccount, urlState, isFromCache, externalExams) {
+      function renderStudentReport(student, coachingAccount, urlState, isFromCache, externalExams, examDiagnostics) {
         elDiagCard.classList.add("hidden");
         elProfileStrip.classList.remove("hidden");
         elDashboardWrapper.classList.remove("hidden");
@@ -1960,7 +2183,112 @@
           elExamAvg.textContent = "कुल औसत (Overall Avg): " + (validPctCount > 0 ? Math.round(totalPctSum / validPctCount) : 0) + "%";
         }
 
+        renderExamDiagnosticBox(examScores, examDiagnostics, student);
         renderCoachingAndSocial(coachingAccount, student, urlState.coaching);
+      }
+
+      function renderExamDiagnosticBox(examScores, examDiagnostics, student) {
+        if (!elExamDiagBox || !elExamDiagBody) return;
+        var diagList = Array.isArray(examDiagnostics) ? examDiagnostics : [];
+        var hasHttpOrRlsError = diagList.some(function (d) { return d && !d.ok; });
+        var shouldShow = examScores.length === 0 || hasHttpOrRlsError;
+
+        if (!shouldShow) {
+          elExamDiagBox.classList.add("hidden");
+          elExamDiagBody.innerHTML = "";
+          return;
+        }
+
+        elExamDiagBox.classList.remove("hidden");
+        if (hasHttpOrRlsError) {
+          elExamDiagBox.classList.add("has-error");
+        } else {
+          elExamDiagBox.classList.remove("has-error");
+        }
+
+        // Open automatically when 0 exams so root cause is immediately visible, while keeping collapsible
+        if (examScores.length === 0) {
+          elExamDiagBox.setAttribute("open", "");
+        } else {
+          elExamDiagBox.removeAttribute("open");
+        }
+
+        if (elExamDiagTitle) {
+          elExamDiagTitle.textContent = hasHttpOrRlsError
+            ? "🔍 डेटा जांच रिपोर्ट (Sync Diagnostic · Error Detected)"
+            : "🔍 डेटा जांच रिपोर्ट (Sync Diagnostic)";
+        }
+
+        elExamDiagBody.innerHTML = "";
+
+        // 1. Query Status for exam_results & tests
+        var queriesItem = document.createElement("div");
+        queriesItem.className = "exam-diag-item";
+        var qLabel = document.createElement("span");
+        qLabel.className = "exam-diag-label";
+        qLabel.textContent = "1) Supabase टेबल क्वेरी स्थिति (exam_results & tests):";
+        queriesItem.appendChild(qLabel);
+
+        var qMono = document.createElement("code");
+        qMono.className = "exam-diag-mono";
+        if (diagList.length === 0) {
+          qMono.textContent = "लाइव क्वेरी अभी चल रही है या कैश से लोड हुआ है...";
+        } else {
+          qMono.textContent = diagList.map(function (d) {
+            return "• /rest/v1/" + d.table + " -> " + d.summaryText + (d.errorDetail ? "\n  Error: " + d.errorDetail : "");
+          }).join("\n");
+        }
+        queriesItem.appendChild(qMono);
+        elExamDiagBody.appendChild(queriesItem);
+
+        // 2. Exact columns on public.students & exam field states
+        var audit = (examScores && examScores._audit) ? examScores._audit : {
+          columns: student && Array.isArray(student._rawColumns) ? student._rawColumns : Object.keys(student || {}),
+          fieldStates: {},
+          matchedDynamicKeys: []
+        };
+        var visibleCols = (audit.columns || []).filter(function (c) { return c !== "_rawColumns"; });
+
+        var colsItem = document.createElement("div");
+        colsItem.className = "exam-diag-item";
+        var cLabel = document.createElement("span");
+        cLabel.className = "exam-diag-label";
+        cLabel.textContent = "2) 'students' टेबल के कॉलम (Object.keys(student)) और एग्जाम फील्ड स्थिति:";
+        colsItem.appendChild(cLabel);
+
+        var fieldLines = Object.keys(audit.fieldStates || {}).map(function (fk) {
+          return "  - " + fk + ": " + audit.fieldStates[fk];
+        });
+        if (audit.matchedDynamicKeys && audit.matchedDynamicKeys.length > 0) {
+          fieldLines.push("  - Dynamic scan matched: " + audit.matchedDynamicKeys.join(", "));
+        }
+        var cMono = document.createElement("code");
+        cMono.className = "exam-diag-mono";
+        cMono.textContent =
+          "Columns (" + visibleCols.length + "): " + (visibleCols.length > 0 ? visibleCols.join(", ") : "(none)") +
+          "\n\nExam Fields Check:\n" + (fieldLines.length > 0 ? fieldLines.join("\n") : "  (No exam fields found)");
+        colsItem.appendChild(cMono);
+        elExamDiagBody.appendChild(colsItem);
+
+        // 3. Plain Hindi + English Next Action Summary
+        var tipItem = document.createElement("div");
+        tipItem.className = "exam-diag-item";
+        var tLabel = document.createElement("span");
+        tLabel.className = "exam-diag-label";
+        tLabel.textContent = "3) निष्कर्ष / समाधान (Root Cause & Fix):";
+        tipItem.appendChild(tLabel);
+
+        var tipText = document.createElement("div");
+        var rlsBlocked = diagList.some(function (d) { return d && (d.status === 401 || d.status === 403); });
+        if (rlsBlocked) {
+          tipText.textContent = "Supabase RLS Policy या API Key के कारण exam_results/tests टेबल पढ़ने की अनुमति नहीं मिली (HTTP 401/403)। कृपया Supabase में public SELECT policy सक्षम करें।";
+        } else if (examScores.length === 0) {
+          tipText.textContent = "अभी छात्र की Supabase पंक्ति (students) और exam_results/tests टेबल में कोई भी परीक्षा रिकॉर्ड उपलब्ध नहीं है। मुख्य 'Coaching Pro AI' ऐप में जाकर परीक्षा नंबर दर्ज करें और 'Sync / Upload' दबाएँ।";
+        } else {
+          tipText.textContent = "छात्र के परीक्षा परिणाम सफलतापूर्वक लोड हो गए हैं। (ऊपर सूचीबद्ध किसी वैकल्पिक टेबल की अनुपस्थिति सामान्य हो सकती है।)";
+        }
+        tipItem.appendChild(tipText);
+        elExamDiagBody.appendChild(tipItem);
       }
 
       function getUrlParams() {
@@ -1999,7 +2327,97 @@
         return null;
       }
 
-      async function fetchExamResultsTable(studentRecord, fallbackId, headers) {
+      async function fetchSingleExamTable(tableName, idsToTry, headers) {
+        var orderSuffixes = ["&order=created_at.desc", "&order=date.desc", ""];
+        var lastStatus = 0;
+        var lastError = "";
+        var triedList = [];
+
+        for (var i = 0; i < idsToTry.length; i++) {
+          var candidateId = idsToTry[i];
+          triedList.push(candidateId);
+          var baseUrl = SUPABASE_URL + "/rest/v1/" + tableName + "?student_id=eq." + encodeURIComponent(candidateId) + "&select=*";
+
+          for (var o = 0; o < orderSuffixes.length; o++) {
+            try {
+              var res = await fetchWithTimeout(baseUrl + orderSuffixes[o], headers);
+              lastStatus = res.status;
+
+              if (res.status === 400 && o < orderSuffixes.length - 1) {
+                continue;
+              }
+
+              if (!res.ok) {
+                var errTxt = "";
+                try { errTxt = await res.text(); } catch (e) { errTxt = res.statusText || ""; }
+                lastError = errTxt ? errTxt.slice(0, 180) : (res.statusText || "");
+
+                if (res.status === 401 || res.status === 403) {
+                  return {
+                    table: tableName,
+                    ok: false,
+                    status: res.status,
+                    rows: [],
+                    summaryText: "HTTP " + res.status + " RLS Blocked / Permission Denied",
+                    errorDetail: lastError
+                  };
+                }
+                if (res.status === 404) {
+                  return {
+                    table: tableName,
+                    ok: false,
+                    status: 404,
+                    rows: [],
+                    summaryText: "HTTP 404 Table Not Found ('" + tableName + "' टेबल डेटाबेस में नहीं मिली)",
+                    errorDetail: lastError
+                  };
+                }
+                return {
+                  table: tableName,
+                  ok: false,
+                  status: res.status,
+                  rows: [],
+                  summaryText: "HTTP " + res.status + " Error",
+                  errorDetail: lastError
+                };
+              }
+
+              var rows = await res.json();
+              if (Array.isArray(rows) && rows.length > 0) {
+                return {
+                  table: tableName,
+                  ok: true,
+                  status: 200,
+                  rows: rows,
+                  summaryText: "HTTP 200: " + rows.length + " rows returned (student_id=" + candidateId + ")",
+                  errorDetail: ""
+                };
+              }
+              break;
+            } catch (err) {
+              return {
+                table: tableName,
+                ok: false,
+                status: 0,
+                rows: [],
+                summaryText: (err && err.name === "AbortError") ? "Timeout (5s)" : "Network Error",
+                errorDetail: err && err.message ? err.message : "Fetch failed"
+              };
+            }
+          }
+        }
+
+        return {
+          table: tableName,
+          ok: true,
+          status: lastStatus || 200,
+          rows: [],
+          summaryText: "HTTP " + (lastStatus || 200) + ": 0 rows returned for student_id=" + (triedList.join(" / ") || "none"),
+          errorDetail: lastError
+        };
+      }
+
+      async function fetchAllExamTables(studentRecord, fallbackId, headers) {
         var idsToTry = [];
         function pushCandidate(val) {
           if (val === null || val === undefined) return;
@@ -2014,28 +2432,25 @@
         }
         pushCandidate(fallbackId);
 
-        var anyOk = false;
-        var allRows = [];
-        var orderSuffixes = ["&order=created_at.desc", "&order=date.desc", ""];
+        var results = await Promise.all([
+          fetchSingleExamTable("exam_results", idsToTry, headers),
+          fetchSingleExamTable("tests", idsToTry, headers)
+        ]);
 
-        for (var i = 0; i < idsToTry.length; i++) {
-          var baseUrl = SUPABASE_URL + "/rest/v1/exam_results?student_id=eq." + encodeURIComponent(idsToTry[i]) + "&select=*";
-          for (var o = 0; o < orderSuffixes.length; o++) {
-            try {
-              var res = await fetchWithTimeout(baseUrl + orderSuffixes[o], headers);
-              if (res.status === 400 && o < orderSuffixes.length - 1) continue;
-              if (!res.ok) break;
-              anyOk = true;
-              var rows = await res.json();
-              if (Array.isArray(rows) && rows.length > 0) {
-                allRows = allRows.concat(rows);
-              }
-              break;
-            } catch (e) { /* non-fatal */ break; }
+        var combinedRows = [];
+        var anyOk = false;
+        results.forEach(function (r) {
+          if (r.ok) anyOk = true;
+          if (Array.isArray(r.rows) && r.rows.length > 0) {
+            combinedRows = combinedRows.concat(r.rows);
           }
-          if (allRows.length > 0) return { ok: true, rows: allRows };
-        }
-        return { ok: anyOk, rows: allRows };
+        });
+
+        return {
+          ok: anyOk,
+          rows: combinedRows,
+          diagnostics: results
+        };
       }
 
       async function fetchStudentDirect(studentId, headers) {
@@ -2124,7 +2539,14 @@
         var hasCachedData = Boolean(cached && cached.student);
         if (!keepPage) {
           if (hasCachedData) {
-            renderStudentReport(cached.student, cached.coaching || null, state, true, cached.examResults || []);
+            renderStudentReport(
+              cached.student,
+              cached.coaching || null,
+              state,
+              true,
+              cached.examResults || [],
+              cached.examDiagnostics || []
+            );
             showSyncStrip("ताज़ा लाइव डेटा अपडेट हो रहा है...", false);
           } else {
             elDiagCard.classList.add("hidden");
@@ -2194,24 +2616,24 @@
           var studentRecord = result.student;
           var cachedCoaching = cached ? cached.coaching : null;
           var cachedExams = cached && Array.isArray(cached.examResults) ? cached.examResults : [];
+          var cachedDiag = cached && Array.isArray(cached.examDiagnostics) ? cached.examDiagnostics : [];
 
           // Paint live student data immediately without waiting for secondary lookups
-          renderStudentReport(studentRecord, cachedCoaching, state, false, cachedExams);
+          renderStudentReport(studentRecord, cachedCoaching, state, false, cachedExams, cachedDiag);
           hideSyncStrip();
 
-          // Fetch coaching account settings & public.exam_results table in parallel
+          // Fetch coaching account settings + public.exam_results & public.tests tables in parallel
           var secondary = await Promise.all([
             fetchCoachingAccount(studentRecord, state.coaching, headers),
-            fetchExamResultsTable(studentRecord, state.id, headers)
+            fetchAllExamTables(studentRecord, state.id, headers)
           ]);
           var coachingAccount = secondary[0] || cachedCoaching;
           var examTableResp = secondary[1];
           var finalExamRows = examTableResp.ok ? examTableResp.rows : cachedExams;
+          var finalDiagnostics = examTableResp.diagnostics || [];
 
-          if (examTableResp.ok || secondary[0]) {
-            renderStudentReport(studentRecord, coachingAccount, state, false, finalExamRows);
-          }
-          writeCache(state.id, studentRecord, coachingAccount, finalExamRows);
+          renderStudentReport(studentRecord, coachingAccount, state, false, finalExamRows, finalDiagnostics);
+          writeCache(state.id, studentRecord, coachingAccount, finalExamRows, finalDiagnostics);
         } catch (err) {
           if (err && err.name === "AbortError") {
             showDiagnosticError(
