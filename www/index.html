@@ -81,14 +81,14 @@
     }
     @media (min-width: 768px) { .container { padding: 22px; } }
 
-    /* Royal Blue & Gold Header Card */
+    /* Royal Blue & Gold Verified Coaching & Teacher Trust Card */
     .portal-header {
-      background: linear-gradient(135deg, var(--navy-950) 0%, var(--royal-800) 100%);
+      background: linear-gradient(135deg, var(--navy-950) 0%, var(--royal-800) 68%, #1E40AF 100%);
       color: #FFFFFF;
       border-radius: var(--radius-xl);
-      padding: 20px 18px;
-      border: 1px solid rgba(245, 158, 11, 0.38);
-      box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.25);
+      padding: 18px 18px 16px;
+      border: 1.5px solid rgba(245, 158, 11, 0.52);
+      box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.32);
       position: relative;
       overflow: hidden;
       margin-bottom: 14px;
@@ -110,47 +110,155 @@
     .brand-header-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
       min-width: 0;
-      flex: 1 1 auto;
+      flex: 1 1 280px;
     }
-    .coaching-logo-badge {
-      width: 52px;
-      height: 52px;
+    .teacher-avatar-wrap {
+      position: relative;
+      width: 68px;
+      height: 68px;
       border-radius: 50%;
-      border: 2px solid var(--gold-400);
-      background: #FFFFFF;
+      border: 2.5px solid var(--gold-400);
+      background: linear-gradient(145deg, #FEF3C7 0%, #F59E0B 100%);
       padding: 2px;
-      overflow: hidden;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.34);
     }
-    .coaching-logo-badge img {
+    .teacher-avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #0F172A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .teacher-avatar-inner img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       border-radius: 50%;
       display: block;
     }
-    .brand-title-wrap { min-width: 0; }
-    .brand-kicker {
-      font-size: 0.72rem;
-      font-weight: 700;
+    .teacher-monogram {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1E3A8A 0%, #0F172A 100%);
       color: var(--gold-400);
-      letter-spacing: 0.04em;
-      margin-bottom: 3px;
+      font-size: 1.65rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      user-select: none;
+    }
+    .teacher-mini-logo {
+      position: absolute;
+      right: -3px;
+      bottom: -3px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid var(--gold-400);
+      background: #FFFFFF;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    .teacher-mini-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .brand-title-wrap { min-width: 0; flex: 1 1 auto; }
+    .trust-badges-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+    .brand-kicker {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--gold-400);
+      letter-spacing: 0.05em;
+    }
+    .verified-teacher-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: rgba(22, 163, 74, 0.28);
+      border: 1px solid #86EFAC;
+      color: #DCFCE7;
+      box-shadow: 0 2px 8px rgba(22, 163, 74, 0.25);
+      white-space: nowrap;
     }
     .coaching-title {
-      font-size: clamp(1.3rem, 3vw, 1.75rem);
+      font-size: clamp(1.25rem, 3vw, 1.72rem);
       font-weight: 800;
       color: #FFFFFF;
-      line-height: 1.25;
+      line-height: 1.22;
       word-break: break-word;
     }
-    .portal-subtitle { font-size: 0.88rem; color: #E2E8F0; margin-top: 3px; font-weight: 500; }
+    .teacher-director-line {
+      font-size: 0.86rem;
+      color: #FEF3C7;
+      font-weight: 700;
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .portal-subtitle { font-size: 0.8rem; color: #CBD5E1; margin-top: 2px; font-weight: 500; }
+
+    .header-right-trust {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    @media (max-width: 600px) {
+      .header-right-trust {
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.14);
+      }
+    }
+    .header-helpline-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.58);
+      color: #FEF3C7;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: transform 0.12s ease;
+    }
+    .header-helpline-pill:active { transform: scale(0.97); }
+    .header-helpline-pill.disabled-link { opacity: 0.68; pointer-events: none; }
 
     .security-badge {
       display: inline-flex;
@@ -158,7 +266,7 @@
       gap: 6px;
       padding: 5px 11px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
       background: rgba(22, 163, 74, 0.22);
       border: 1px solid var(--green-border);
@@ -806,21 +914,39 @@
 </head>
 <body>
   <div class="container">
-    <!-- TOP ROYAL BLUE & GOLD COACHING HEADER (Instant 0.05s Paint) -->
-    <header class="portal-header">
+    <!-- TOP ROYAL BLUE & GOLD VERIFIED COACHING & TEACHER TRUST CARD -->
+    <header class="portal-header" aria-label="Verified Coaching and Teacher Card">
       <div class="header-top-row">
         <div class="brand-header-left">
-          <div id="ui-coaching-logo-wrap" class="coaching-logo-badge hidden">
-            <img id="ui-coaching-logo" alt="Coaching Logo" referrerpolicy="no-referrer" decoding="async" />
+          <div id="ui-coaching-logo-wrap" class="teacher-avatar-wrap">
+            <div class="teacher-avatar-inner">
+              <img id="ui-coaching-logo" class="hidden" alt="Teacher Photo / Coaching Logo" referrerpolicy="no-referrer" decoding="async" />
+              <div id="ui-teacher-monogram" class="teacher-monogram" aria-hidden="true">C</div>
+            </div>
+            <div id="ui-mini-logo-wrap" class="teacher-mini-logo hidden">
+              <img id="ui-mini-logo-img" alt="Coaching Logo" referrerpolicy="no-referrer" decoding="async" />
+            </div>
           </div>
           <div class="brand-title-wrap">
-            <div class="brand-kicker">COACHING PRO AI · PARENT REPORT PORTAL</div>
+            <div class="trust-badges-row">
+              <span class="verified-teacher-pill">✓ सत्यापित शिक्षक संदेश (Verified Teacher)</span>
+              <span class="brand-kicker">OFFICIAL COACHING REPORT</span>
+            </div>
             <h1 id="ui-coaching-name" class="coaching-title">Coaching Pro AI</h1>
+            <div class="teacher-director-line">
+              <span>👨‍🏫 शिक्षक / संचालक: <span id="ui-teacher-name">कोचिंग संचालक</span></span>
+            </div>
             <p class="portal-subtitle">अभिभावक छात्र रिपोर्ट कार्ड (Parent Report Portal)</p>
           </div>
         </div>
-        <div id="ui-security-badge" class="security-badge">
-          <span id="ui-security-text">🔒 Verified Link</span>
+        <div class="header-right-trust">
+          <div id="ui-security-badge" class="security-badge">
+            <span id="ui-security-text">🔒 Verified Link</span>
+          </div>
+          <a id="ui-header-helpline-link" href="tel:" class="header-helpline-pill disabled-link">
+            <span aria-hidden="true">📞</span>
+            <span id="ui-header-helpline-num" class="num">हेल्पलाइन: --</span>
+          </a>
         </div>
       </div>
     </header>
@@ -1253,7 +1379,13 @@
       // DOM References
       var elCoachingLogoWrap = document.getElementById("ui-coaching-logo-wrap");
       var elCoachingLogo = document.getElementById("ui-coaching-logo");
+      var elTeacherMonogram = document.getElementById("ui-teacher-monogram");
+      var elMiniLogoWrap = document.getElementById("ui-mini-logo-wrap");
+      var elMiniLogoImg = document.getElementById("ui-mini-logo-img");
       var elCoachingName = document.getElementById("ui-coaching-name");
+      var elTeacherName = document.getElementById("ui-teacher-name");
+      var elHeaderHelplineLink = document.getElementById("ui-header-helpline-link");
+      var elHeaderHelplineNum = document.getElementById("ui-header-helpline-num");
       var elSecurityBadge = document.getElementById("ui-security-badge");
       var elSecurityText = document.getElementById("ui-security-text");
       var elProfileStrip = document.getElementById("ui-profile-strip");
@@ -1321,6 +1453,7 @@
         coachingName: "Coaching Pro AI",
         founderName: "",
         logoSrc: "",
+        secondaryLogoSrc: "",
         helplineDisplay: "",
         maskedMobile: "",
         feeSummary: { total: 0, paid: 0, previousDue: 0, dueAmount: 0, advanceAmount: 0 },
@@ -1959,7 +2092,13 @@
         elBtnWhatsappShare.href = "https://wa.me/?text=" + encodeURIComponent(shareText);
       }
 
-      // Render Uploaded QR, Working Helpline & Floating Right-Corner Circular Social Buttons
+      function computeMonogram(titleText, teacherText) {
+        var src = String(titleText || teacherText || "C").trim();
+        var ch = src.charAt(0);
+        return ch ? ch.toUpperCase() : "C";
+      }
+
+      // Render Verified Coaching & Teacher Card, Uploaded QR, Working Helpline & Floating Social Buttons
       function renderCoachingAndSocial(account, student, fallbackCoachingTitle) {
         var acc = account || {};
         var stu = student || {};
@@ -1970,27 +2109,64 @@
         var cleanTitle = stripParentPhoneNumbers(displayTitle);
         elCoachingName.textContent = cleanTitle;
         latestPortalState.coachingName = cleanTitle;
-        latestPortalState.founderName = stripParentPhoneNumbers(
-          getFieldDeep(acc, ["founder_name", "founder", "owner_name", "director_name", "teacher_name", "admin_name", "coaching_owner"]) ||
-          getFieldDeep(stu, ["founder_name", "founder", "owner_name", "director_name", "teacher_name"])
+
+        var teacherName = stripParentPhoneNumbers(
+          getFieldDeep(acc, ["teacher_name", "founder_name", "director_name", "owner_name", "founder", "coaching_owner", "admin_name", "educator_name", "faculty_name"]) ||
+          getFieldDeep(stu, ["teacher_name", "founder_name", "director_name", "owner_name", "founder", "coaching_owner"])
         );
+        latestPortalState.founderName = teacherName;
+        if (elTeacherName) {
+          elTeacherName.textContent = teacherName || (cleanTitle + " टीम");
+        }
+
         updateWhatsAppShareLink(cleanTitle);
 
-        // 0. Uploaded coaching_logo (Base64 data URL or HTTP image URL) as crisp circular badge next to coaching_name
-        var rawLogo = getFieldDeep(acc, ["coaching_logo", "logo_url", "logo", "coaching_logo_url", "institute_logo"]) ||
-          getFieldDeep(stu, ["coaching_logo", "logo_url", "logo", "coaching_logo_url", "institute_logo"]);
-        var logoSrc = normalizeImageSrc(rawLogo);
-        latestPortalState.logoSrc = logoSrc;
-        if (logoSrc) {
+        // 0. Teacher Photo or Coaching Logo (with clean fallback monogram badge when none uploaded)
+        var teacherPhotoKeys = [
+          "teacher_photo", "teacher_image", "teacher_photo_url", "director_photo",
+          "owner_photo", "founder_photo", "profile_photo", "photo_url", "avatar_url"
+        ];
+        var coachingLogoKeys = [
+          "coaching_logo", "logo_url", "logo", "coaching_logo_url", "institute_logo"
+        ];
+        var rawTeacherPhoto = getFieldDeep(acc, teacherPhotoKeys) || getFieldDeep(stu, teacherPhotoKeys);
+        var rawCoachingLogo = getFieldDeep(acc, coachingLogoKeys) || getFieldDeep(stu, coachingLogoKeys);
+        var teacherPhotoSrc = normalizeImageSrc(rawTeacherPhoto);
+        var coachingLogoSrc = normalizeImageSrc(rawCoachingLogo);
+
+        var primaryPhotoSrc = teacherPhotoSrc || coachingLogoSrc;
+        var secondaryLogoSrc = (teacherPhotoSrc && coachingLogoSrc && teacherPhotoSrc !== coachingLogoSrc) ? coachingLogoSrc : "";
+        latestPortalState.logoSrc = primaryPhotoSrc;
+        latestPortalState.secondaryLogoSrc = secondaryLogoSrc;
+
+        var monogramChar = computeMonogram(cleanTitle, teacherName);
+        if (elTeacherMonogram) elTeacherMonogram.textContent = monogramChar;
+
+        elCoachingLogoWrap.classList.remove("hidden");
+        if (primaryPhotoSrc) {
           elCoachingLogo.onerror = function () {
-            elCoachingLogoWrap.classList.add("hidden");
+            elCoachingLogo.classList.add("hidden");
+            if (elTeacherMonogram) elTeacherMonogram.classList.remove("hidden");
           };
-          elCoachingLogo.src = logoSrc;
-          elCoachingLogo.alt = cleanTitle + " Logo";
-          elCoachingLogoWrap.classList.remove("hidden");
+          elCoachingLogo.src = primaryPhotoSrc;
+          elCoachingLogo.alt = (teacherName || cleanTitle) + " Photo";
+          elCoachingLogo.classList.remove("hidden");
+          if (elTeacherMonogram) elTeacherMonogram.classList.add("hidden");
         } else {
           elCoachingLogo.removeAttribute("src");
-          elCoachingLogoWrap.classList.add("hidden");
+          elCoachingLogo.classList.add("hidden");
+          if (elTeacherMonogram) elTeacherMonogram.classList.remove("hidden");
+        }
+
+        if (elMiniLogoWrap && elMiniLogoImg) {
+          if (secondaryLogoSrc) {
+            elMiniLogoImg.onerror = function () { elMiniLogoWrap.classList.add("hidden"); };
+            elMiniLogoImg.src = secondaryLogoSrc;
+            elMiniLogoWrap.classList.remove("hidden");
+          } else {
+            elMiniLogoImg.removeAttribute("src");
+            elMiniLogoWrap.classList.add("hidden");
+          }
         }
 
         // 1. Uploaded payment_qr (Base64 data URL or HTTP image URL)
@@ -2021,7 +2197,7 @@
           elQrContainer.innerHTML = '<span class="qr-placeholder-note">कोचिंग द्वारा पेमेंट QR कोड अभी अपलोड नहीं किया गया है।</span>';
         }
 
-        // 2. Working Helpline Call Button -> href="tel:+91<helpline_number>"
+        // 2. Working Helpline Call Button (Both in Top Trust Card & Helpline Card) -> href="tel:+91<helpline_number>"
         var rawHelpline = getFieldDeep(acc, ["helpline_number", "helpline", "support_phone", "coaching_phone", "phone", "contact_number"]) ||
           getFieldDeep(stu, ["helpline_number", "coaching_helpline", "coaching_phone", "support_phone"]);
         var helpline = normalizeHelpline(rawHelpline);
@@ -2031,10 +2207,20 @@
           elHelplineNumber.textContent = helpline.display;
           elHelplineCallLink.href = helpline.telHref;
           elHelplineCallLink.classList.remove("disabled-link");
+          if (elHeaderHelplineNum && elHeaderHelplineLink) {
+            elHeaderHelplineNum.textContent = "हेल्पलाइन: " + helpline.display;
+            elHeaderHelplineLink.href = helpline.telHref;
+            elHeaderHelplineLink.classList.remove("disabled-link");
+          }
         } else {
           elHelplineNumber.textContent = "सेट नहीं किया गया (Not Configured)";
           elHelplineCallLink.href = "#";
           elHelplineCallLink.classList.add("disabled-link");
+          if (elHeaderHelplineNum && elHeaderHelplineLink) {
+            elHeaderHelplineNum.textContent = "हेल्पलाइन: सेट नहीं";
+            elHeaderHelplineLink.href = "#";
+            elHeaderHelplineLink.classList.add("disabled-link");
+          }
         }
 
         // 3. Floating Right-Corner Circular Social & Community Stack (Dynamic from Teacher Settings)
@@ -2367,7 +2553,7 @@
           ctx.fillStyle = "#F8FAFC";
           ctx.fillRect(0, 0, W, H);
 
-          // Royal Blue & Gold Header
+          // Royal Blue & Gold Verified Header
           var grad = ctx.createLinearGradient(0, 0, W, headerH);
           grad.addColorStop(0, "#0F172A");
           grad.addColorStop(1, "#1E3A8A");
@@ -2376,49 +2562,53 @@
           ctx.fillStyle = "#F59E0B";
           ctx.fillRect(0, 0, W, 8);
 
-          // Coaching Logo or Crest
+          // Teacher Photo / Coaching Logo or Fallback Monogram Crest
           if (useLogoImg) {
             ctx.save();
             ctx.beginPath();
-            ctx.arc(76, 86, 42, 0, Math.PI * 2);
+            ctx.arc(76, 86, 44, 0, Math.PI * 2);
             ctx.closePath();
             ctx.fillStyle = "#FFFFFF";
             ctx.fill();
             ctx.clip();
-            ctx.drawImage(useLogoImg, 34, 44, 84, 84);
+            ctx.drawImage(useLogoImg, 32, 42, 88, 88);
             ctx.restore();
             ctx.strokeStyle = "#FBBF24";
-            ctx.lineWidth = 3;
+            ctx.lineWidth = 3.5;
             ctx.beginPath();
-            ctx.arc(76, 86, 42, 0, Math.PI * 2);
+            ctx.arc(76, 86, 44, 0, Math.PI * 2);
             ctx.stroke();
           } else {
             ctx.fillStyle = "#F59E0B";
             ctx.beginPath();
-            ctx.arc(76, 86, 38, 0, Math.PI * 2);
+            ctx.arc(76, 86, 42, 0, Math.PI * 2);
             ctx.fill();
-            ctx.fillStyle = "#0F172A";
-            ctx.font = "800 32px sans-serif";
+            ctx.fillStyle = "#1E3A8A";
+            ctx.beginPath();
+            ctx.arc(76, 86, 37, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#FBBF24";
+            ctx.font = "900 34px sans-serif";
             ctx.textAlign = "center";
-            ctx.fillText(coachingName.charAt(0).toUpperCase(), 76, 97);
+            ctx.fillText(computeMonogram(coachingName, founderName), 76, 98);
             ctx.textAlign = "left";
           }
 
           ctx.textAlign = "left";
-          ctx.fillStyle = "#FBBF24";
-          ctx.font = "700 18px sans-serif";
-          ctx.fillText(isLatest ? "OFFICIAL FEE RECEIPT · ताज़ा जमा रसीद" : "FULL FEE LEDGER · पूरा लेन-देन विवरण", 138, 52);
+          ctx.fillStyle = "#86EFAC";
+          ctx.font = "800 15px sans-serif";
+          ctx.fillText("✓ सत्यापित शिक्षक संदेश (VERIFIED TEACHER)   ·   " + (isLatest ? "ताज़ा जमा रसीद" : "पूरा लेन-देन विवरण"), 138, 44);
 
           ctx.fillStyle = "#FFFFFF";
-          ctx.font = "800 32px sans-serif";
-          ctx.fillText(coachingName.slice(0, 36), 138, 92);
+          ctx.font = "800 31px sans-serif";
+          ctx.fillText(coachingName.slice(0, 36), 138, 86);
 
-          ctx.fillStyle = "#CBD5E1";
-          ctx.font = "600 18px sans-serif";
+          ctx.fillStyle = "#FEF3C7";
+          ctx.font = "700 18px sans-serif";
           var subHeaderParts = [];
-          if (founderName) subHeaderParts.push("संचालक: " + founderName);
+          subHeaderParts.push("शिक्षक / संचालक: " + (founderName || (coachingName + " टीम")));
           subHeaderParts.push("हेल्पलाइन: " + helpline);
-          ctx.fillText(subHeaderParts.join("   |   "), 138, 128);
+          ctx.fillText(subHeaderParts.join("   |   "), 138, 126);
 
           // Student Details Box
           var curY = headerH + 22;
@@ -2585,7 +2775,9 @@
         }
         var cName = getFieldDeep(studentRecord, ["coaching_name", "institute_name"]) || fallbackCoachingName;
         if (cName) {
-          endpoints.push(SUPABASE_URL + "/rest/v1/coaching_accounts?coaching_name=eq." + encodeURIComponent(cName) + "&select=*&limit=1");
+          var encName = encodeURIComponent(cName);
+          endpoints.push(SUPABASE_URL + "/rest/v1/coaching_accounts?coaching_name=eq." + encName + "&select=*&limit=1");
+          endpoints.push(SUPABASE_URL + "/rest/v1/coaching_accounts?name=eq." + encName + "&select=*&limit=1");
         }
         for (var i = 0; i < endpoints.length; i++) {
           try {
@@ -2694,9 +2886,18 @@
         if (!keepPage) {
           switchPage("home");
 
-          // Instant <50ms skeleton paint from URL params
-          elCoachingLogoWrap.classList.add("hidden");
-          elCoachingName.textContent = state.coaching || "Coaching Pro AI";
+          // Instant <50ms skeleton paint from URL params (including fallback monogram)
+          var initCoachingTitle = state.coaching || "Coaching Pro AI";
+          elCoachingLogo.classList.add("hidden");
+          elCoachingLogo.removeAttribute("src");
+          if (elMiniLogoWrap) elMiniLogoWrap.classList.add("hidden");
+          if (elTeacherMonogram) {
+            elTeacherMonogram.textContent = computeMonogram(initCoachingTitle, "");
+            elTeacherMonogram.classList.remove("hidden");
+          }
+          elCoachingLogoWrap.classList.remove("hidden");
+          elCoachingName.textContent = initCoachingTitle;
+          if (elTeacherName) elTeacherName.textContent = initCoachingTitle + " टीम";
           elStudentName.textContent = state.name || "छात्र (Student)";
           elStudentClass.textContent = state.className || "--";
           elStudentBatch.textContent = state.batch || "--";
