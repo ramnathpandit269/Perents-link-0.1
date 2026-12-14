@@ -3,11 +3,17 @@
   "version": "1.0.0",
   "description": "Perents link 0.1 built via Akshay 1-Click APK Builder",
   "private": true,
+  "scripts": {
+    "dev": "node server.mjs",
+    "build": "node -e \"const fs=require('fs'),path=require('path');fs.mkdirSync('dist',{recursive:true});fs.copyFileSync('index.html',path.join('dist','index.html'));if(fs.existsSync('public'))fs.cpSync('public','dist',{recursive:true,force:true});console.log('Built dist/index.html');\"",
+    "start": "node server.mjs",
+    "lint": "node -e \"const fs=require('fs'),vm=require('vm');const html=fs.readFileSync('index.html','utf8');const m=html.match(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/i);if(!m)throw new Error('Missing script block in index.html');new vm.Script(m[1],{filename:'index.html'});console.log('Lint OK');\""
+  },
   "dependencies": {
-    "@capacitor\/core": "^6.1.2",
-    "@capacitor\/android": "^6.1.2"
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/android": "^6.1.2"
   },
   "devDependencies": {
-    "@capacitor\/cli": "^6.1.2"
+    "@capacitor/cli": "^6.1.2"
   }
 }
